@@ -1,27 +1,12 @@
 Codex recovery result: success
 Attempts used: 1/5
 Resume turns: 0
-Session ID: 01a22c80-6614-7d42-8d36-1a4f906984dd
+Session ID: 01a22c96-bcd0-71e1-8980-ca42279e3138
 Last status: completed
 
 Final Codex response:
-Sudah saya analisis dan implementasikan.
+Fitur profil lokal sudah dihapus: aplikasi langsung membuka layar utama, dan tombol serta layar pengelolaan profil tidak lagi tersedia. Namespace data profil yang sedang aktif tetap dipertahankan agar riwayat dan bookmark pengguna tidak berpindah. Akun layanan sinkronisasi dan penguncian biometrik tetap tersedia karena terpisah dari profil lokal.
 
-- [AGENTS.md](/home/runner/work/moviro/moviro/AGENTS.md): struktur proyek, aturan kontribusi, perintah build/test, dan panduan signing.
-- [android-build.yml](/home/runner/work/moviro/moviro/.github/workflows/android-build.yml): build flavor **stable** dan **prerelease**, masing-masing menghasilkan APK release **arm64-v8a, armeabi-v7a, x86, x86_64, dan universal**. Setiap APK diunggah sebagai artifact terpisah, beserta checksum SHA-256.
-- Konfigurasi Gradle ditambahkan untuk ABI split. Referensi modul `desktopApp` yang direktorinya tidak tersedia juga diperbaiki agar tidak menghalangi build.
+Pilihan bahasa aplikasi kini hanya Bahasa Indonesia dan English. Subtitle tidak diubah; pemeriksaan APK sebelumnya menunjukkan locale Indonesia ikut terpaket, sementara English memakai resource default.
 
-Custom signing menggunakan empat repository secret berikut:
-
-```text
-ANDROID_KEYSTORE_BASE64
-ANDROID_KEY_ALIAS
-ANDROID_KEYSTORE_PASSWORD
-ANDROID_KEY_PASSWORD
-```
-
-Workflow akan gagal jika secret kosong atau signing gagal. Keystore sementara otomatis dihapus.
-
-**Validasi berhasil:** build penuh menghasilkan 10 APK. Seluruhnya berhasil ditandatangani dengan keystore uji, diverifikasi signature, alignment, isi ABI, checksum, dan pola file upload. Pemeriksaan `actionlint` juga lolos.
-
-Selanjutnya, isi secret di **Settings → Secrets and variables → Actions**, lalu jalankan **Actions → Android release APKs → Run workflow**. Upload ke GitHub belum dijalankan dari lingkungan ini; workflow sudah dikonfigurasi untuk mengunggah artifact saat berjalan.
+`git diff --check` lulus. Build dan tes sempat lulus sebelum saya memulihkan biometrik; validasi terakhir setelah pemulihan itu masih berjalan saat saya berhenti, jadi saya belum bisa memastikan hasil build akhir.

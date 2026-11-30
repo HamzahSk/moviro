@@ -436,7 +436,7 @@ class SettingsAccount : BasePreferenceFragmentCompat(), BiometricCallback {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        setUpToolbar(R.string.category_account)
+        setUpToolbar(R.string.category_sync_services)
         setPaddingBottom()
         setToolBarScrollFlags()
     }

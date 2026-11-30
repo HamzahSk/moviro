@@ -136,6 +136,7 @@
     <string name="backup_failed_error_format">Gagal mencadangkan %s</string>
     <string name="search">Cari</string>
     <string name="category_account">Akun dan Keamanan</string>
+    <string name="category_sync_services">Sinkronisasi dan keamanan</string>
     <string name="category_updates">Update dan Cadangan</string>
     <string name="settings_info">Info</string>
     <string name="advanced_search">Pencarian Lanjutan</string>
@@ -604,6 +605,7 @@
     <string name="cs3wiki">CloudStream Wiki</string>
     <string name="pref_category_security">Keamanan</string>
     <string name="pref_category_accounts">Akun</string>
+    <string name="pref_category_sync_services">Layanan terhubung</string>
     <string name="test_warning">Hati hati</string>
     <string name="device_pin_expired_message">Kode PIN sudah kedaluwarsa!</string>
     <string name="qr_image">Gambar Kode QR</string>

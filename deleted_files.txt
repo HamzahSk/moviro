@@ -1,0 +1,16 @@
+app/src/main/java/com/lagradost/cloudstream3/ui/account/AccountAdapter.kt
+app/src/main/java/com/lagradost/cloudstream3/ui/account/AccountHelper.kt
+app/src/main/java/com/lagradost/cloudstream3/ui/account/AccountScreen.kt
+app/src/main/java/com/lagradost/cloudstream3/ui/account/AccountSelectActivity.kt
+app/src/main/java/com/lagradost/cloudstream3/ui/account/AccountSelectActivity2.kt
+app/src/main/java/com/lagradost/cloudstream3/ui/account/AccountSelectLinearItemDecoration.kt
+app/src/main/java/com/lagradost/cloudstream3/ui/account/AccountViewModel.kt
+app/src/main/java/com/lagradost/cloudstream3/ui/account/AccountViewModel2.kt
+app/src/main/res/color/account_edit_btn_tint.xml
+app/src/main/res/layout/account_edit_dialog.xml
+app/src/main/res/layout/account_list_item.xml
+app/src/main/res/layout/account_list_item_add.xml
+app/src/main/res/layout/account_list_item_edit.xml
+app/src/main/res/layout/account_select_linear.xml
+app/src/main/res/layout/activity_account_select.xml
+app/src/main/res/layout/rail_footer.xml

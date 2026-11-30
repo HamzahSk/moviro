@@ -147,28 +147,16 @@
                 <data android:mimeType="application/x-bittorrent" />
             </intent-filter>-->
         </activity>
-        <!--
-        android:launchMode="singleTask"
-        is a bit experimental, it makes loading repositories from browser still stay on the same page
-        no idea about side effects
-
-        Not exported to prevent bypassing the AccountSelectActivity
-        -->
+        <!-- Keep external links on the main activity now that local profile selection is removed. -->
         <activity
             android:name=".MainActivity"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|navigation|uiMode"
-            android:exported="false"
+            android:exported="true"
             android:launchMode="singleTask"
             android:resizeableActivity="true"
-            android:supportsPictureInPicture="true" />
-
-        <activity
-            android:name=".ui.account.AccountSelectActivity2"
-            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden"
-            android:exported="true">
+            android:supportsPictureInPicture="true">
             <intent-filter android:exported="true">
                 <action android:name="android.intent.action.MAIN" />
-
                 <category android:name="android.intent.category.LAUNCHER" />
                 <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
             </intent-filter>
@@ -176,7 +164,6 @@
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>
-
             <!-- cloudstreamplayer://encodedUrl?name=Dune -->
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />

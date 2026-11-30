@@ -44,20 +44,16 @@ class BackupPreferences(preferences: PreferenceStore) {
     val path = preferences.getString("backup_path_key")
     val visualPath = preferences.getString("backup_dir_key")
 }
+
+class SecurityPreferences(preferences: PreferenceStore) {
+    val biometrics = preferences.getBoolean("biometric_key", false)
+}
+
 class UpdatePreferences(preferences: PreferenceStore) {
     val apkInstaller = preferences.getInt("apk_installer_key",1)
     val showAppUpdates = preferences.getBoolean("auto_update", true)
     // Node id for this update
     val skipUpdate = preferences.getString("skip_update_key", "")
-}
-
-class SecurityPreferences(preferences: PreferenceStore) {
-    val biometrics = preferences.getBoolean(
-        "biometric_key", false
-    )
-    val skipAccountSelection = preferences.getBoolean(
-        "skip_startup_account_select_key", false
-    )
 }
 
 class UIPreferences(preferences: PreferenceStore) {

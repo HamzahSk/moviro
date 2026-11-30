@@ -274,7 +274,6 @@ object CommonActivity {
             }
 
         // Ask for notification permissions on Android 13
-        // Not while biometric locked, the dialog cancels the biometric prompt
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
             !isAuthEnabled(componentActivity) &&
             ContextCompat.checkSelfPermission(

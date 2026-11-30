@@ -77,7 +77,7 @@ object SettingsAccountScreen : SearchableSettings, BiometricAuthenticator.Biomet
     }
 
     @Composable
-    override fun getTitleRes(): String = stringResource(R.string.category_account)
+    override fun getTitleRes(): String = stringResource(R.string.category_sync_services)
 
     @Composable
     override fun getPreferences(): List<Preference> {
@@ -95,7 +95,7 @@ object SettingsAccountScreen : SearchableSettings, BiometricAuthenticator.Biomet
 
         return persistentListOf(
             Preference.PreferenceGroup(
-                title = stringResource(R.string.pref_category_accounts),
+                title = stringResource(R.string.pref_category_sync_services),
                 preferenceItems = syncApis.map { api ->
                     Preference.PreferenceItem.TextPreference(
                         title = api.name,
@@ -111,11 +111,7 @@ object SettingsAccountScreen : SearchableSettings, BiometricAuthenticator.Biomet
                                 addAccount(activity, api)
                             }
                         })
-                } + Preference.PreferenceItem.SwitchPreference(
-                    preference = settings.security.skipAccountSelection,
-                    title = stringResource(R.string.skip_startup_account_select_pref),
-                    icon = painterResource(R.drawable.ic_outline_account_circle_24)
-                ),
+                },
             ), Preference.PreferenceGroup(
                 enabled = hasSecurity && isLayout(PHONE),
                 title = stringResource(R.string.pref_category_security),

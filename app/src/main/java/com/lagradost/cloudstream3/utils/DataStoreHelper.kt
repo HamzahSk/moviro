@@ -1,8 +1,5 @@
 package com.lagradost.cloudstream3.utils
 
-import android.content.Context
-import androidx.compose.runtime.Immutable
-import com.fasterxml.jackson.annotation.JsonIgnore
 import com.fasterxml.jackson.annotation.JsonProperty
 import com.lagradost.cloudstream3.APIHolder.unixTimeMS
 import com.lagradost.cloudstream3.CloudStreamApp.Companion.context
@@ -13,10 +10,8 @@ import com.lagradost.cloudstream3.CloudStreamApp.Companion.removeKey
 import com.lagradost.cloudstream3.CloudStreamApp.Companion.removeKeys
 import com.lagradost.cloudstream3.CloudStreamApp.Companion.setKey
 import com.lagradost.cloudstream3.CloudStreamApp.Companion.setKeyClass
-import com.lagradost.cloudstream3.CommonActivity.showToast
 import com.lagradost.cloudstream3.DubStatus
 import com.lagradost.cloudstream3.EpisodeResponse
-import com.lagradost.cloudstream3.MainActivity
 import com.lagradost.cloudstream3.R
 import com.lagradost.cloudstream3.Score
 import com.lagradost.cloudstream3.SearchQuality
@@ -34,8 +29,6 @@ import com.lagradost.cloudstream3.ui.result.VideoWatchState
 import com.lagradost.cloudstream3.utils.AppContextUtils.filterProviderByPreferredMedia
 import com.lagradost.cloudstream3.utils.downloader.DownloadObjects
 import com.lagradost.cloudstream3.utils.serializers.WriteOnlySerializer
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.StateFlow
 import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.KeepGeneratedSerializer
 import kotlinx.serialization.SerialName
@@ -85,17 +78,6 @@ class UserPreferenceDelegate<T : Any>(
 }
 
 object DataStoreHelper {
-    // be aware, don't change the index of these as Account uses the index for the art
-    val profileImages = arrayOf(
-        R.drawable.profile_bg_dark_blue,
-        R.drawable.profile_bg_blue,
-        R.drawable.profile_bg_orange,
-        R.drawable.profile_bg_pink,
-        R.drawable.profile_bg_purple,
-        R.drawable.profile_bg_red,
-        R.drawable.profile_bg_teal,
-    )
-
     private var searchPreferenceProvidersStrings: List<String> by UserPreferenceDelegate(
         /** java moment right here, as listOf()::class.java != List(0) { "" }::class.java */
         "search_pref_providers", List(0) { "" }
@@ -163,30 +145,10 @@ object DataStoreHelper {
             _resultsSortingMode = value.ordinal
         }
 
-    @Serializable
-    @Immutable
-    data class Account(
-        @JsonProperty("keyIndex") @SerialName("keyIndex") val keyIndex: Int,
-        @JsonProperty("name") @SerialName("name") val name: String,
-        @JsonProperty("customImage") @SerialName("customImage") val customImage: String? = null,
-        @JsonProperty("defaultImageIndex") @SerialName("defaultImageIndex") val defaultImageIndex: Int,
-        @JsonProperty("lockPin") @SerialName("lockPin") val lockPin: String? = null,
-    ) {
-        @get:JsonIgnore
-        val image get() = customImage?.let { UiImage.Image(it) } ?:
-            profileImages.getOrNull(defaultImageIndex)?.let {
-                UiImage.Drawable(it)
-            } ?: UiImage.Drawable(profileImages.first())
-    }
-
     const val TAG = "data_store_helper"
-    var accounts by PreferenceDelegate("$TAG/account", arrayOf<Account>())
+    // Keep the selected namespace so existing users retain their local data after updates.
     var selectedKeyIndex by PreferenceDelegate("$TAG/account_key_index", 0)
     val currentAccount: String get() = selectedKeyIndex.toString()
-
-    private val _selectedAccountNumberFlow = MutableStateFlow(0)
-    /** What account instance we are on, this number changes whenever anything about local accounts changes */
-    val selectedAccountNumberFlow : StateFlow<Int> = _selectedAccountNumberFlow
 
     /**
      * Get or set the current account homepage.
@@ -202,54 +164,6 @@ object DataStoreHelper {
                 setKey(key, value)
             }
         }
-
-    fun setAccount(account: Account, showToast : Boolean = true) {
-        val homepage = currentHomePage
-        selectedKeyIndex = account.keyIndex
-        AccountManager.updateAccountIds()
-        if(showToast) {
-            showToast(context?.getString(R.string.logged_account, account.name) ?: account.name)
-        }
-        MainActivity.bookmarksUpdatedEvent(true)
-        MainActivity.reloadLibraryEvent(true)
-        val oldAccount = accounts.find { it.keyIndex == account.keyIndex }
-        if (oldAccount != null && currentHomePage != homepage) {
-            // This is not a new account, and the homepage has changed, reload it
-            MainActivity.reloadHomeEvent(true)
-        }
-        _selectedAccountNumberFlow.value += 1
-    }
-
-    fun getDefaultAccount(context: Context): Account {
-        return accounts.let { currentAccounts ->
-            currentAccounts.getOrNull(currentAccounts.indexOfFirst { it.keyIndex == 0 }) ?: Account(
-                keyIndex = 0,
-                name = context.getString(R.string.default_account),
-                defaultImageIndex = 0,
-            )
-        }
-    }
-
-    fun getAccounts(context: Context): List<Account> {
-        return accounts.toMutableList().apply {
-            val item = getDefaultAccount(context)
-            remove(item)
-            add(0, item)
-        }
-    }
-
-    /** Gets the current selected account (or default), may return null if context is null and the user is using the default account */
-    fun getCurrentAccount(): Account? {
-        return (context?.let {
-            getAccounts(it)
-        } ?: accounts.toList()).firstNotNullOfOrNull { account ->
-            if (account.keyIndex == selectedKeyIndex) {
-                account
-            } else {
-                null
-            }
-        }
-    }
 
     @Serializable
     data class PosDur(

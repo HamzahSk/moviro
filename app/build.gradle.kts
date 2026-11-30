@@ -142,6 +142,11 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
+    androidResources {
+        // Package only the app languages exposed in Settings > General.
+        localeFilters += listOf("en", "in")
+    }
+
     buildTypes {
         release {
             isDebuggable = false
@@ -276,9 +281,9 @@ dependencies {
     implementation(libs.palette.ktx) // Palette for Images -> Colors
     implementation(libs.tvprovider)
     implementation(libs.overlappingpanels) // Gestures
-    implementation(libs.biometric) // Fingerprint Authentication
     implementation(libs.previewseekbar.media3) // SeekBar Preview
     implementation(libs.qrcode.kotlin) // QR Code for PIN Auth on TV
+    implementation(libs.biometric) // Fingerprint Authentication
 
     // Extensions & Other Libs
     implementation(libs.jsoup) // HTML Parser

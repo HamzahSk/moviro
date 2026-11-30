@@ -20,7 +20,6 @@ import android.view.View
 import android.view.ViewGroup
 import android.view.WindowManager
 import android.widget.CheckBox
-import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.Toast
 import androidx.activity.result.ActivityResultLauncher
@@ -28,7 +27,6 @@ import androidx.annotation.IdRes
 import androidx.annotation.MainThread
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
-import androidx.cardview.widget.CardView
 import androidx.core.content.edit
 import androidx.core.net.toUri
 import androidx.core.view.children
@@ -103,7 +101,6 @@ import com.lagradost.cloudstream3.syncproviders.SyncAPI
 import com.lagradost.cloudstream3.ui.APIRepository
 import com.lagradost.cloudstream3.ui.SyncWatchType
 import com.lagradost.cloudstream3.ui.WatchType
-import com.lagradost.cloudstream3.ui.account.AccountHelper.showAccountSelectLinear
 import com.lagradost.cloudstream3.ui.download.DOWNLOAD_NAVIGATE_TO
 import com.lagradost.cloudstream3.ui.home.HomeViewModel
 import com.lagradost.cloudstream3.ui.library.LibraryViewModel
@@ -153,7 +150,6 @@ import com.lagradost.cloudstream3.utils.Coroutines.main
 import com.lagradost.cloudstream3.utils.DataStore.getKey
 import com.lagradost.cloudstream3.utils.DataStore.setKey
 import com.lagradost.cloudstream3.utils.DataStoreHelper
-import com.lagradost.cloudstream3.utils.DataStoreHelper.accounts
 import com.lagradost.cloudstream3.utils.DataStoreHelper.migrateResumeWatching
 import com.lagradost.cloudstream3.utils.Event
 import com.lagradost.cloudstream3.utils.ImageLoader.loadImage
@@ -262,19 +258,9 @@ class MainActivity : AppCompatActivity(), ColorPickerDialogListener, BiometricCa
         val bookmarksUpdatedEvent = Event<Boolean>()
 
         /**
-         * Used by DataStoreHelper to fully reload home when switching accounts
-         */
-        val reloadHomeEvent = Event<Boolean>()
-
-        /**
-         * Used by DataStoreHelper to fully reload library when switching accounts
+         * Refresh the library after watch status and synced-state changes.
          */
         val reloadLibraryEvent = Event<Boolean>()
-
-        /**
-         * Used by DataStoreHelper to fully reload Navigation Rail header picture
-         */
-        val reloadAccountEvent = Event<Boolean>()
 
         /**
          * @return true if the str has launched an app task (be it successful or not)
@@ -1315,23 +1301,12 @@ class MainActivity : AppCompatActivity(), ColorPickerDialogListener, BiometricCa
 
         changeStatusBarState(isLayout(EMULATOR))
 
-        /** Biometric stuff for users without accounts **/
-        val noAccounts = settingsManager.getBoolean(
-            getString(R.string.skip_startup_account_select_key),
-            false
-        ) || accounts.count() <= 1
-
-        if (isLayout(PHONE) && isAuthEnabled(this) && noAccounts) {
-            if (deviceHasPasswordPinLock(this)) {
-                startBiometricAuthentication(this, R.string.biometric_authentication_title, false)
-
-                promptInfo?.let { prompt ->
-                    biometricPrompt?.authenticate(prompt)
-                }
-
-                // hide background while authenticating, Sorry moms & dads 🙏
-                binding?.navHostFragment?.isInvisible = true
+        if (isLayout(PHONE) && isAuthEnabled(this) && deviceHasPasswordPinLock(this)) {
+            startBiometricAuthentication(this, R.string.biometric_authentication_title, false)
+            promptInfo?.let { prompt ->
+                biometricPrompt?.authenticate(prompt)
             }
+            binding?.navHostFragment?.isInvisible = true
         }
 
         // Automatically enable jsdelivr if cant connect to raw.githubusercontent.com
@@ -1638,7 +1613,7 @@ class MainActivity : AppCompatActivity(), ColorPickerDialogListener, BiometricCa
 //            }
 //        }
 
-        // init accounts
+        // Initialize the local library sync selection.
         ioSafe {
             // we need to run this after we init all apis, otherwise currentSyncApi will fuck itself
             this@MainActivity.runOnUiThread {
@@ -1757,32 +1732,6 @@ class MainActivity : AppCompatActivity(), ColorPickerDialogListener, BiometricCa
             }
             //noFocus(this)
 
-            val navProfileRoot = findViewById<LinearLayout>(R.id.nav_footer_root)
-
-            if (isLayout(TV or EMULATOR)) {
-                val navProfilePic = findViewById<ImageView>(R.id.nav_footer_profile_pic)
-                val navProfileCard = findViewById<CardView>(R.id.nav_footer_profile_card)
-
-                navProfileCard?.setOnClickListener {
-                    showAccountSelectLinear()
-                }
-
-                val homeViewModel =
-                    ViewModelProvider(this@MainActivity)[HomeViewModel::class.java]
-
-                observe(homeViewModel.currentAccount) { currentAccount ->
-                    if (currentAccount != null) {
-                        navProfilePic?.loadImage(
-                            currentAccount.image
-                        )
-                        navProfileRoot.isVisible = true
-                    } else {
-                        navProfileRoot.isGone = true
-                    }
-                }
-            } else {
-                navProfileRoot.isGone = true
-            }
         }
 
         val rail = binding?.navRailView
@@ -1796,8 +1745,6 @@ class MainActivity : AppCompatActivity(), ColorPickerDialogListener, BiometricCa
 
             // The genius engineers at google did not actually 
             // write a nextFocus for the navrail
-            rail.findViewById<View?>(R.id.navigation_settings)?.nextFocusDownId =
-                R.id.nav_footer_profile_card
             for (id in arrayOf(
                 R.id.navigation_home,
                 R.id.navigation_search,
@@ -2063,9 +2010,7 @@ class MainActivity : AppCompatActivity(), ColorPickerDialogListener, BiometricCa
         DownloadQueueManager.init(this)
     }
 
-    /** Biometric stuff **/
     override fun onAuthenticationSuccess() {
-        // make background (nav host fragment) visible again
         binding?.navHostFragment?.isInvisible = false
     }
 

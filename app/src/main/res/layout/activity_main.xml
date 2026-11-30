@@ -27,7 +27,6 @@
             app:menu="@menu/bottom_nav_menu"
             app:menuGravity="center">
 
-            <include layout="@layout/rail_footer"/>
 
         </com.google.android.material.navigationrail.NavigationRailView>
         <!-- android:layout_height="65dp"
