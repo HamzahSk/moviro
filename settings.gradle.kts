@@ -18,4 +18,9 @@ dependencyResolutionManagement {
 }
 
 rootProject.name = "CloudStream"
-include(":app", ":shared", ":library", ":docs", ":desktopApp")
+include(":app", ":shared", ":library", ":docs")
+
+// Some checkouts only contain the Android and shared modules.
+if (file("desktopApp").isDirectory) {
+    include(":desktopApp")
+}

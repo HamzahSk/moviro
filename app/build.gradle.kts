@@ -211,6 +211,18 @@ android {
         }
     }
 
+    // Opt in for CI distribution without changing existing upstream APK builds.
+    if (providers.gradleProperty("androidAbiSplits").orNull == "true") {
+        splits {
+            abi {
+                isEnable = true
+                reset()
+                include("arm64-v8a", "armeabi-v7a", "x86", "x86_64")
+                isUniversalApk = true
+            }
+        }
+    }
+
     namespace = "com.lagradost.cloudstream3"
 }
 

@@ -1,6 +1,6 @@
-Analisis project ini, lalu bikin file agents md sama workflows android build yml itu pastikan upload apk arm64 resales dan versi lain, pastikan bisa costum signkey pake secret
+Oke, sekarang tolong rapikan kode aplikasi nya, hapus fitur yang tidak terlalu penting agar ukuran aplikasi lebih ringan.
+Pertama itu fitur account, itu di hapus aja
 
-ANDROID_KEYSTORE_BASE64
-ANDROID_KEY_ALIAS
-ANDROID_KEYSTORE_PASSWORD
-ANDROID_KEY_PASSWORD
+Lalu bagian bahasa itu ambil bahasa inggris, sama indonesia saja, itu bahasa aplikasi yah, bukan subtitle
+
+Itu aja sih dulu, hati hati dalam mengeksekusi
