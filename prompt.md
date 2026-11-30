@@ -1,15 +1,11 @@
-Redesign ui ux app cloudstream agar lebih chill vibes, gunakan warna green tea, dan biru untuk mode gelap.
 
 Before implementing the UI, read and follow the `oil-ui` skill installed by the
 Codex workflow. Adapt its design guidance to Jetpack Compose, Material 3, and
 the existing project conventions.
 
 
-pastikan ui ux nya tersinkronisasi dengan data, perbaiki header yang terlalu lebar, navigasi dan lain nya buat menyesuaikan.
+Redesign ui ux nya, tombol navigasi pencarian itu di hapus aja, pindahin ke home di bagian atas (header), lalu tombol source itu di buat berjejer aja, maksudku di bawah banner, jadi bisa pindah source dengan mudah.
 
-Buat aplikasi nya sedikit lebih simpel, maksudku ada banyak fitur yang tidak terlalu berguna dan hanya membuat ribet, jadi ukuran aplikasi nya bisa menjadi sedikit lebih ringan. Tapi hati hati dalam melakukan task ini
-Pertama dibagian setting antarmuka itu ada warna primer, menurutku itu bisa dihapus, cukup pake tema saja
-Kedua di bagian pemutar itu ada prioritas sumber, nah itu bisa di hapus saja, menurutku tidak berguna, bisa bikin versinya yang lebih simpel, jadi pengguna tidak pusing
-Ketiga itu di bagian navigasi library, menurutku itu terlalu banyak option, bisa bikin lebih sederhana
+Hapus kode aplikasi yang tidak berguna, hapus kode yang hanya membuat aplikasi lemot dan size gede. Tapi jangan menghapus kode fitur nya, seperti download, dll itu penting. Maksud ku kode ui yang berat itu di sederhanakan sedikit. Buat ui yang lebih menarik, chill vibes.
 
-Oke pastikan ui ux nya chill vibes
+Lalu di tab library itu, tombol selesai, ditonton dll nya itu pindahin ke atas, maksudku bukan ke header

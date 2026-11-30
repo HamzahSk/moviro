@@ -117,7 +117,7 @@ internal fun lightScheme() = CloudStreamColorScheme(
     onBackground = CloudStreamPalette.LightText,
     onSurfaceVariant = CloudStreamPalette.LightGrayText,
     icon = CloudStreamPalette.LightIcon,
-    primary = CloudStreamPalette.Primary,
+    primary = CloudStreamPalette.LightPrimary,
     ongoing = CloudStreamPalette.Ongoing,
     isLight = true,
 )
@@ -143,7 +143,7 @@ internal fun lavenderScheme() = CloudStreamColorScheme(
     onBackground = CloudStreamPalette.LavenderText,
     onSurfaceVariant = CloudStreamPalette.LavenderGrayText,
     icon = CloudStreamPalette.LavenderIcon,
-    primary = CloudStreamPalette.Primary,
+    primary = CloudStreamPalette.LightPrimary,
     ongoing = CloudStreamPalette.Ongoing,
     isLight = true,
 )

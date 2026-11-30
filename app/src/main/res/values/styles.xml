@@ -181,6 +181,10 @@
         <item name="black">@color/white</item>
         <item name="account_unselected_stroke">@color/transparent</item>
         <item name="colorOnPrimary">@color/blackText</item>
+        <item name="colorPrimary">#567A5D</item>
+        <item name="android:colorPrimary">#567A5D</item>
+        <item name="colorPrimaryDark">#3F5D45</item>
+        <item name="colorAccent">#567A5D</item>
         <item name="isLightTheme">true</item>
         <item name="android:windowLightNavigationBar" tools:targetApi="o_mr1">true</item>
     </style>

@@ -14,7 +14,7 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 
 enum class CloudStreamThemeMode {
-    /** "Black" standard dark, #111111 backgrounds */
+    /** Standard dark mode with blue-tinted surfaces. */
     Dark,
 
     /** "Amoled" / "AmoledLight" pure black (#000000) */
@@ -23,7 +23,7 @@ enum class CloudStreamThemeMode {
     /** "AmoledLight" pure black (#000000) */
     AmoledLight,
 
-    /** "Light" white/gray backgrounds, dark text */
+    /** Light mode with soft green-tea surfaces and dark text. */
     Light,
 
     /** "Dracula" */
@@ -46,13 +46,11 @@ enum class CloudStreamThemeMode {
 }
 
 @Composable
-fun modeToTheme(mode : CloudStreamThemeMode, primaryColor: CloudStreamPrimaryColor) : CloudStreamColorScheme {
+fun modeToTheme(mode : CloudStreamThemeMode) : CloudStreamColorScheme {
     val dynamicTheme = DeviceTheme.resolveDynamicTheme()
-    val dynamicPrimary = DeviceTheme.resolveDynamicPrimaryColor()
-    val dynamicSecondary = DeviceTheme.resolveDynamicSecondaryColor()
     val systemDark = isSystemInDarkTheme()
-    val color = remember(mode, primaryColor, systemDark, dynamicTheme, dynamicPrimary, dynamicSecondary) {
-        val base = when (mode) {
+    val color = remember(mode, systemDark, dynamicTheme) {
+        when (mode) {
             CloudStreamThemeMode.Dark -> darkScheme()
             CloudStreamThemeMode.Amoled -> amoledScheme()
             CloudStreamThemeMode.AmoledLight -> amoledLightScheme()
@@ -62,12 +60,6 @@ fun modeToTheme(mode : CloudStreamThemeMode, primaryColor: CloudStreamPrimaryCol
             CloudStreamThemeMode.SilentBlue -> silentBlueScheme()
             CloudStreamThemeMode.FollowSystem -> if (systemDark) darkScheme() else lightScheme()
             CloudStreamThemeMode.Dynamic -> dynamicTheme
-        }
-        when {
-            mode == CloudStreamThemeMode.Dynamic -> base
-            primaryColor == CloudStreamPrimaryColor.DYNAMIC -> base.copy(primary = dynamicPrimary)
-            primaryColor == CloudStreamPrimaryColor.DYNAMIC_TWO -> base.copy(primary = dynamicSecondary)
-            else -> base.copy(primary = primaryColor.color)
         }
     }
     return color
@@ -117,10 +109,9 @@ fun CloudStreamPreviewTheme(content: @Composable () -> Unit) {
 @Composable
 fun CloudStreamTheme(
     mode: CloudStreamThemeMode = CloudStreamThemeMode.FollowSystem,
-    primaryColor: CloudStreamPrimaryColor = CloudStreamPrimaryColor.NORMAL,
     content: @Composable () -> Unit,
 ) {
-    val csColors = modeToTheme(mode, primaryColor)
+    val csColors = modeToTheme(mode)
     val globalTransition = rememberInfiniteTransition(label = "GlobalSharedTransition")
     // We do not provide csColors as a global, because people should use MaterialTheme directly instead
     CompositionLocalProvider(LocalSharedInfiniteTransition provides globalTransition) {

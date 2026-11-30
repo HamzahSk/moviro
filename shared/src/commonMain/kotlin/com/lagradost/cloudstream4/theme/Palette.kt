@@ -2,58 +2,34 @@ package com.lagradost.cloudstream4.theme
 
 import androidx.compose.ui.graphics.Color
 
-enum class CloudStreamPrimaryColor(val color: Color) {
-    NORMAL(Color(0xFF3D50FA)),
-    BLUE(Color(0xFF5664B7)),
-    PURPLE(Color(0xFF6200EA)),
-    GREEN(Color(0xFF00BFA5)),
-    GREEN_APPLE(Color(0xFF48E484)),
-    RED(Color(0xFFD50000)),
-    BANANA(Color(0xFFE4D448)),
-    PARTY(Color(0xFFEA596E)),
-    PINK(Color(0xFFFF1493)),
-    CARNATION_PINK(Color(0xFFBD5DA5)),
-    MAROON(Color(0xFF451010)),
-    DARK_GREEN(Color(0xFF004500)),
-    NAVY_BLUE(Color(0xFF000080)),
-    GREY(Color(0xFF515151)),
-    WHITE(Color(0xFFFFFFFF)),
-    BROWN(Color(0xFF622C00)),
-    ORANGE(Color(0xFFCE8500)),
-    DANDELION_YELLOW(Color(0xFFF5BB00)),
-    COOL_BLUE(Color(0xFF408CAC)),
-    LAVENDER(Color(0xFF6F55AF)),
-    DYNAMIC(Color(0xFF3D50FA)),
-    DYNAMIC_TWO(Color(0xFF3D50FA)),
-}
-
 
 internal object CloudStreamPalette {
-    // Default dark (AppTheme / Black)
-    val Primary = Color(0xFF3D50FA)
-    val PrimaryDark = Color(0xFF3700B3)
+    // The default palette keeps the interface calm: tea green in light mode,
+    // and a muted blue accent on dark surfaces.
+    val Primary = Color(0xFF4D7FA8)
+    val LightPrimary = Color(0xFF567A5D)
     val Ongoing = Color(0xFFF53B66)
 
-    val DarkPrimaryGrayBg = Color(0xFF2B2C30)
-    val DarkBlackBg = Color(0xFF111111)
-    val DarkIconGrayBg = Color(0xFF1C1C20)
-    val DarkBoxItemBg = Color(0xFF161616)
-    val DarkText = Color(0xFFE9EAEE)
-    val DarkGrayText = Color(0xFF9BA0A4)
-    val DarkIcon = Color(0xFF9BA0A6)
+    val DarkPrimaryGrayBg = Color(0xFF1E2B36)
+    val DarkBlackBg = Color(0xFF101820)
+    val DarkIconGrayBg = Color(0xFF223441)
+    val DarkBoxItemBg = Color(0xFF172630)
+    val DarkText = Color(0xFFE5EFF7)
+    val DarkGrayText = Color(0xFF9CB0C0)
+    val DarkIcon = Color(0xFFA7BAC8)
 
     // Amoled
     val AmoledBlack = Color(0xFF000000)
     val AmoledNearBlack = Color(0xFF121212)
 
     // Light
-    val LightPrimaryGrayBg = Color(0xFFF1F1F1)
-    val LightBlackBg = Color(0xFFFFFFFF)
-    val LightIconGrayBg = Color(0xFFEEEEEE)
-    val LightBoxItemBg = Color(0xFFEEEEEE)
-    val LightText = Color(0xFF202125)
-    val LightGrayText = Color(0xFF5F6267)
-    val LightIcon = Color(0xFF5F6267)
+    val LightPrimaryGrayBg = Color(0xFFF1F6F1)
+    val LightBlackBg = Color(0xFFFBFDF9)
+    val LightIconGrayBg = Color(0xFFE5EEE6)
+    val LightBoxItemBg = Color(0xFFE9F1E9)
+    val LightText = Color(0xFF203026)
+    val LightGrayText = Color(0xFF5D6B61)
+    val LightIcon = Color(0xFF5D6B61)
 
     // Dracula
     val DraculaPrimaryGrayBg = Color(0xFF414450)

@@ -163,45 +163,6 @@ class SettingsUI : BasePreferenceFragmentCompat() {
             }
             return@setOnPreferenceClickListener true
         }
-        getPref(R.string.primary_color_key)?.setOnPreferenceClickListener {
-            val prefNames = resources.getStringArray(R.array.themes_overlay_names).toMutableList()
-            val prefValues =
-                resources.getStringArray(R.array.themes_overlay_names_values).toMutableList()
-
-            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) { // remove monet on android 11 and less
-                val toRemove = prefValues
-                    .mapIndexed { idx, s -> if (s.startsWith("Monet")) idx else null }
-                    .filterNotNull()
-                var offset = 0
-                toRemove.forEach { idx ->
-                    prefNames.removeAt(idx - offset)
-                    prefValues.removeAt(idx - offset)
-                    offset += 1
-                }
-            }
-
-            val currentLayout =
-                settingsManager.getString(getString(R.string.primary_color_key), prefValues.first())
-
-            activity?.showDialog(
-                prefNames.toList(),
-                prefValues.indexOf(currentLayout),
-                getString(R.string.primary_color_settings),
-                true,
-                {}
-            ) {
-                try {
-                    settingsManager.edit {
-                        putString(getString(R.string.primary_color_key), prefValues[it])
-                    }
-                    activity?.recreate()
-                } catch (e: Exception) {
-                    logError(e)
-                }
-            }
-            return@setOnPreferenceClickListener true
-        }
-
         getPref(R.string.pref_filter_search_quality_key)?.setOnPreferenceClickListener {
             val names = enumValues<SearchQuality>().sorted().map { it.name }
             val currentList = settingsManager.getStringSet(

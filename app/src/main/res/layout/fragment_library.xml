@@ -32,13 +32,15 @@
 
             <ImageView
                 android:id="@+id/provider_selector"
-                android:layout_width="25dp"
-                android:layout_height="25dp"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
                 android:layout_gravity="end|center_vertical"
-                android:layout_marginStart="10dp"
+                android:layout_marginStart="4dp"
                 android:background="?selectableItemBackgroundBorderless"
-                android:contentDescription="@string/change_providers_img_des"
+                android:contentDescription="@string/open_with"
                 android:src="@drawable/ic_baseline_extension_24"
+                android:visibility="gone"
+                android:padding="8dp"
                 app:tint="?attr/textColor" />
 
             <ImageView
@@ -56,9 +58,10 @@
                 tools:visibility="visible" />
 
             <FrameLayout
-                android:layout_width="match_parent"
+                android:layout_width="0dp"
                 android:layout_height="40dp"
-                android:layout_margin="10dp"
+                android:layout_margin="8dp"
+                android:layout_weight="1"
                 android:background="@drawable/search_background"
                 android:visibility="visible"
                 app:layout_scrollFlags="scroll|enterAlways">
@@ -94,11 +97,12 @@
                     android:layout_height="45dp"
                     android:layout_gravity="end|center_vertical"
                     android:background="?selectableItemBackgroundBorderless"
-                    android:contentDescription="@string/change_providers_img_des"
+                    android:contentDescription="@string/select_library"
                     android:nextFocusLeft="@id/main_search"
                     android:nextFocusRight="@id/main_search"
                     android:padding="10dp"
                     android:src="@drawable/ic_baseline_filter_list_24"
+                    android:visibility="gone"
                     app:tint="?attr/textColor" />
 
             </FrameLayout>
@@ -184,6 +188,7 @@
             style="@style/ExtendedFloatingActionButton"
             android:text="@string/sort"
             android:textColor="?attr/textColor"
+            android:visibility="gone"
             app:icon="@drawable/ic_baseline_sort_24"
             tools:ignore="ContentDescription" />
     </FrameLayout>
@@ -198,6 +203,7 @@
         android:focusable="true"
         android:paddingHorizontal="5dp"
         app:layout_scrollFlags="noScroll"
+        android:visibility="gone"
         app:tabGravity="center"
         app:tabIndicator="@drawable/indicator_background"
         app:tabIndicatorColor="?attr/white"

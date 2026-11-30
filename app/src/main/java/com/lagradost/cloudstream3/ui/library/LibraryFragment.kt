@@ -121,6 +121,30 @@ class LibraryFragment : BaseFragment<FragmentLibraryBinding>(
         binding.libraryRandomButtonTv.isVisible = !isPhone && hasItems
     }
 
+    /** Keep the library header focused on the current data set. */
+    private fun updateLibraryNavigation(binding: FragmentLibraryBinding, pageCount: Int) {
+        val hasMultipleLibraries = libraryViewModel.availableApiNames.size > 1
+        binding.listSelector.isVisible = hasMultipleLibraries
+
+        val syncName = libraryViewModel.currentSyncApi?.syncIdName
+        val openerProviders = syncName?.let { idName ->
+            allProviders
+                .filter { it.supportedSyncNames.contains(idName) }
+                .map { it.name }
+                .toMutableSet()
+                .apply {
+                    libraryViewModel.currentSyncApi?.let { api -> add(api.name) }
+                }
+        } ?: emptySet()
+        binding.providerSelector.isVisible = openerProviders.size > 1
+
+        // One list needs no tabs, and one sorting method needs no sort control.
+        binding.libraryTabLayout.isVisible = pageCount > 1
+        val canSort = libraryViewModel.sortingMethods.size > 1
+        binding.librarySort.isVisible = !isLayout(PHONE) && canSort
+        binding.sortFab.isVisible = isLayout(PHONE) && canSort
+    }
+
     override fun fixLayout(view: View) {
         fixSystemBarsPadding(
             view,
@@ -178,6 +202,7 @@ class LibraryFragment : BaseFragment<FragmentLibraryBinding>(
         })
 
         libraryViewModel.reloadPages(false)
+        updateLibraryNavigation(binding, 0)
 
         binding.listSelector.setOnClickListener {
             val items = libraryViewModel.availableApiNames
@@ -352,6 +377,8 @@ class LibraryFragment : BaseFragment<FragmentLibraryBinding>(
                     handler.removeCallbacks(startLoading)
                     val pages = resource.value
                     val showNotice = pages.all { it.items.isEmpty() }
+
+                    updateLibraryNavigation(binding, pages.size)
 
                     binding.apply {
                         emptyListTextview.isVisible = showNotice

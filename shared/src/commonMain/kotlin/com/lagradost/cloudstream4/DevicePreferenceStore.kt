@@ -57,9 +57,6 @@ class UpdatePreferences(preferences: PreferenceStore) {
 }
 
 class UIPreferences(preferences: PreferenceStore) {
-    val primaryColor = preferences.getString(
-        "primary_color_key", "Normal"
-    )
     val theme = preferences.getString(
         "app_theme_key", "AmoledLight"
     )
