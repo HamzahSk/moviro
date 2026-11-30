@@ -1,3 +1,5 @@
+.env
+
 /local.properties
 /.idea/caches
 /.idea/misc.xml
