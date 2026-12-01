@@ -1,24 +1,18 @@
-Sebelum melakukan perubahan, baca AGENTS.md, AI-POLICY.md, dan COMPOSE.md di repositori. Jaga perubahan tetap ketat sesuai request ini, ikuti konvensi Kotlin, dan jangan mengubah versi dependency, secret, keystore, atau file build/signing tanpa alasan perlu.
+Perbaiki kegagalan kompilasi pada task :shared:compileAndroidMain akibat error Unresolved reference 'generated' dan Unresolved reference 'Res' di module :shared.
 
-Tujuan: Rebrand aplikasi menjadi MovieRo dengan package com.moviro.app, hapus resource gambar yang tidak terpakai, dan pangkas bahasa UI aplikasi yang tidak terpakai sambil mempertahankan semua bahasa extension dan subtitle.
+Konteks proyek:
 
-1. Rebrand Nama & Package Aplikasi (MovieRo / com.moviro.app):
+· Aplikasi utama sudah direbrand ke com.moviro.app (dengan flavor stable dan prerelease).
+· Package library com.lagradost.cloudstream3 tetap dipertahankan untuk kompatibilitas binary extension.
+· File yang error saat ini berada di shared/src/commonMain/kotlin/com/lagradost/cloudstream4/... (antara lain compose/Button.kt, compose/Chip.kt, compose/ColorDialog.kt, compose/Dialog.kt, dan theme/Font.kt), serta cek juga seluruh file lain di :shared jika ada referensi serupa.
 
-· Ubah nama aplikasi yang ditampilkan menjadi MovieRo di manifest, string/resource, UI Compose/XML, notifikasi, dan metadata aplikasi di mana pun sesuai.
-· Ubah package / namespace / applicationId aplikasi menjadi com.moviro.app (dan perbarui path package Kotlin/Android, import, AndroidManifest.xml, build.gradle.kts / gradle/libs.versions.toml / flavor suffix jika berlaku agar semuanya tetap compile dan konsisten).
-· Audit semua referensi di app/, shared/, library/ (jika berlaku), test, dan config agar tidak ada yang rusak akibat import package/class atau atribut manifest yang basi. Catatan: di AGENTS.md sebelumnya disebutkan com.lagradost.cloudstream3 sebagai ID lama, jadi perbarui dengan bersih ke com.moviro.app (dan perbarui AGENTS.md / docs hanya jika sesuai dan jelas selaras dengan package/nama baru).
+Tugas yang harus dilakukan:
 
-2. Hapus Resource Gambar yang Tidak Terpakai (res):
-
-· Periksa res/drawable*, res/mipmap*, dan resource gambar lain di seluruh modul.
-· Hapus file image/drawable/mipmap yang tidak direferensikan oleh kode, layout/drawable/menu/navigation XML, manifest, atau resource Compose.
-· Periksa ulang penggunaan dinamis getIdentifier atau reflection sebelum menghapus aset apa pun agar ikon aktif, aset splash/branding, dan drawable UI tidak pernah rusak.
-
-3. Pangkas Bahasa UI Aplikasi yang Tidak Terpakai (Pertahankan Semua Bahasa Extension & Subtitle):
-
-· Bersihkan folder string/resource lokal (values-*) yang tidak terpakai untuk antarmuka aplikasi itu sendiri agar aplikasi hanya menyimpan bahasa UI yang diperlukan (misalnya default/English dan Indonesian—verifikasi dulu folder values-* yang ada dan pertahankan yang diperlukan untuk UI aplikasi tanpa merusak resource fallback default).
-· KRITIS: JANGAN hapus atau batasi bahasa yang digunakan untuk extension/provider atau subtitle—semua bahasa extension dan subtitle harus tetap tersedia ("all languages").
-
-4. Verifikasi & Pelaporan:
-
-· Jalankan Gradle build, lint, dan unit/ABI check yang relevan (./gradlew ...) sesuai AGENTS.md dan laporkan perintah persis yang dijalankan beserta hasil pass/fail atau blocker environment/SDK apa pun.
+1. Periksa konfigurasi Compose Multiplatform / resource generation di shared/build.gradle.kts dan gradle/libs.versions.toml (termasuk package Res / generated resources yang dihasilkan oleh Compose Multiplatform).
+2. Perbarui import *.generated.* dan referensi Res di seluruh file :shared (baik commonMain, androidMain, maupun source set lain di :shared) agar sesuai dengan package resource yang benar-benar di-generate oleh :shared.
+3. Pastikan tidak ada perubahan yang merusak kompatibilitas binary extension (com.lagradost.cloudstream3) maupun identitas aplikasi com.moviro.app.
+4. Jalankan validasi build & unit test yang relevan, seperti:
+   · bash ./gradlew :shared:compileAndroidMain :library:jvmTest :app:testStableDebugUnitTest
+   · bash ./gradlew :app:assembleStableRelease :app:assemblePrereleaseRelease
+     (Catatan: hindari :library:checkKotlinAbi karena isu ABI LinkedList pada toolchain/JDK).
+5. Laporkan ringkasan file yang diubah serta hasil perintah validasi yang dijalankan.
