@@ -36,8 +36,8 @@ import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
-import com.lagradost.cloudstream4.generated.resources.Res
-import com.lagradost.cloudstream4.generated.resources.check
+import com.moviro.shared.generated.resources.Res
+import com.moviro.shared.generated.resources.check
 import com.mihon.material.padding
 import org.jetbrains.compose.resources.painterResource
 

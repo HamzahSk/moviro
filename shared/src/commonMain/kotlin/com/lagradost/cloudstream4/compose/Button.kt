@@ -22,8 +22,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.unit.dp
-import com.lagradost.cloudstream4.generated.resources.Res
-import com.lagradost.cloudstream4.generated.resources.check
+import com.moviro.shared.generated.resources.Res
+import com.moviro.shared.generated.resources.check
 import org.jetbrains.compose.resources.painterResource
 
 

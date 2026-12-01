@@ -1,24 +1,24 @@
 Codex recovery result: success
 Attempts used: 1/5
 Resume turns: 0
-Session ID: 01a22f66-a7d5-7561-81a4-b3a64e1f0e39
+Session ID: 01a22fc7-a54b-7402-8b4e-63173619d210
 Last status: completed
 
 Final Codex response:
-Implementasi rebrand MovieRo selesai:
+Perbaikan selesai: 26 import resource lama diganti menjadi `com.moviro.shared.generated.resources` pada lima file di `shared/src/commonMain/kotlin/com/lagradost/cloudstream4/`:
 
-- Package aplikasi dipindahkan ke `com.moviro.app`; `applicationId`, namespace, manifest, flavor suffix, Compose/shared namespace, import, dan path Kotlin diperbarui.
-- Nama UI, notifikasi, metadata, dan resource aplikasi diganti menjadi MovieRo.
-- Package library `com.lagradost.cloudstream3` dipertahankan untuk kompatibilitas binary extension.
-- 67 resource gambar tanpa referensi dihapus setelah audit referensi statis/dinamis.
-- Bahasa UI aplikasi dipangkas menjadi English dan Indonesian. Bahasa extension/provider/subtitle tetap tidak dibatasi.
-- Ditambahkan pengujian identitas aplikasi dan kompatibilitas plugin lama.
-- Manifest APK diverifikasi: `com.moviro.app`, `com.moviro.app.prerelease`, label MovieRo, dan entry point plugin lama tersedia.
+- `compose/Button.kt`
+- `compose/Chip.kt`
+- `compose/ColorDialog.kt`
+- `compose/Dialog.kt`
+- `theme/Font.kt`
 
-Validasi:
+Konfigurasi Gradle dan katalog versi sudah benar; package tersebut dikonfirmasi dari `Res.kt` hasil generation. Audit seluruh 107 file Kotlin di `:shared` tidak menemukan referensi resource yang salah lagi. Identitas `com.moviro.app` dan API library `com.lagradost.cloudstream3` tidak diubah.
 
-- `bash ./gradlew :app:assembleStableRelease :app:assemblePrereleaseRelease` berhasil.
-- `bash ./gradlew :app:testPrereleaseDebugUnitTest :library:jvmTest` berhasil.
-- `bash ./gradlew :library:checkKotlinAbi` gagal karena perubahan ABI JVM `LinkedList.addFirst/addLast/removeFirst/removeLast` yang berasal dari toolchain Kotlin/JDK, bukan perubahan API library.
-- `bash ./gradlew lint check` gagal karena task ABI yang sama.
-- Tidak ada perubahan dependency, secret, keystore, atau konfigurasi signing.
+Hasil validasi:
+
+- `bash ./gradlew :shared:compileAndroidMain :library:jvmTest :app:testStableDebugUnitTest`: kompilasi shared berhasil dan 543 test library lulus. Perintah keseluruhan gagal pada `:app:compileStableDebugUnitTestKotlin` karena referensi test aplikasi seperti `AniListApi`, `SubtitleData`, dan `Plugin` belum sesuai dengan package aplikasi.
+- `bash ./gradlew :app:assembleStableRelease :app:assemblePrereleaseRelease`: **berhasil** untuk kedua flavor.
+- `git diff --check`: lulus.
+
+`:library:checkKotlinAbi` tidak dijalankan sesuai instruksi.

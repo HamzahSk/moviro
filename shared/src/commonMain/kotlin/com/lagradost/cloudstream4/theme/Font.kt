@@ -6,19 +6,19 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.em
-import com.lagradost.cloudstream4.generated.resources.Res
-import com.lagradost.cloudstream4.generated.resources.productsans_black
-import com.lagradost.cloudstream4.generated.resources.productsans_blackitalic
-import com.lagradost.cloudstream4.generated.resources.productsans_bold
-import com.lagradost.cloudstream4.generated.resources.productsans_bolditalic
-import com.lagradost.cloudstream4.generated.resources.productsans_italic
-import com.lagradost.cloudstream4.generated.resources.productsans_light
-import com.lagradost.cloudstream4.generated.resources.productsans_lightitalic
-import com.lagradost.cloudstream4.generated.resources.productsans_medium
-import com.lagradost.cloudstream4.generated.resources.productsans_mediumitalic
-import com.lagradost.cloudstream4.generated.resources.productsans_regular
-import com.lagradost.cloudstream4.generated.resources.productsans_thin
-import com.lagradost.cloudstream4.generated.resources.productsans_thinitalic
+import com.moviro.shared.generated.resources.Res
+import com.moviro.shared.generated.resources.productsans_black
+import com.moviro.shared.generated.resources.productsans_blackitalic
+import com.moviro.shared.generated.resources.productsans_bold
+import com.moviro.shared.generated.resources.productsans_bolditalic
+import com.moviro.shared.generated.resources.productsans_italic
+import com.moviro.shared.generated.resources.productsans_light
+import com.moviro.shared.generated.resources.productsans_lightitalic
+import com.moviro.shared.generated.resources.productsans_medium
+import com.moviro.shared.generated.resources.productsans_mediumitalic
+import com.moviro.shared.generated.resources.productsans_regular
+import com.moviro.shared.generated.resources.productsans_thin
+import com.moviro.shared.generated.resources.productsans_thinitalic
 import org.jetbrains.compose.resources.Font
 
 object AppFont {

@@ -174,7 +174,7 @@ jobs:
           set -Eeuo pipefail
 
           echo "Repository: $GITHUB_WORKSPACE"
-          echo "Project: Android Kotlin App"
+          echo "Project: MovieRo Android Kotlin App (com.moviro.app)"
 
           bash .github/scripts/run-codex-with-recovery.sh prompt.md
 
@@ -277,7 +277,13 @@ jobs:
           set -euo pipefail
           if [[ -s "codex_changes/deleted_files.txt" ]]; then
             while IFS= read -r deleted; do
-              [[ -n "$deleted" ]] && rm -rf -- "$deleted"
+              [[ -z "$deleted" ]] && continue
+              rm -rf -- "$deleted"
+              parent_dir="$(dirname -- "$deleted")"
+              while [[ -n "$parent_dir" && "$parent_dir" != "." && "$parent_dir" != "/" ]]; do
+                rmdir "$parent_dir" 2>/dev/null || break
+                parent_dir="$(dirname -- "$parent_dir")"
+              done
             done < "codex_changes/deleted_files.txt"
           fi
 
@@ -317,6 +323,15 @@ jobs:
         uses: gradle/actions/setup-gradle@v5
         with:
           cache-disabled: true
+
+      - name: Run unit tests after applying changes
+        shell: bash
+        env:
+          FLAVOR: stable
+        run: |
+          set -euo pipefail
+          bash ./gradlew :library:jvmTest ":app:test${FLAVOR^}DebugUnitTest" \
+            --no-configuration-cache --no-daemon
 
       - name: Build release APK (arm64-v8a)
         shell: bash
