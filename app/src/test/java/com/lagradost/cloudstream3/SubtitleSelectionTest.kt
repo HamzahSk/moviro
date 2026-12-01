@@ -1,7 +1,7 @@
 package com.lagradost.cloudstream3
 
-import com.lagradost.cloudstream3.ui.player.SubtitleData
-import com.lagradost.cloudstream3.ui.player.SubtitleOrigin
+import com.moviro.app.ui.player.SubtitleData
+import com.moviro.app.ui.player.SubtitleOrigin
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test

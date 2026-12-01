@@ -1,24 +1,25 @@
-Perbaiki kegagalan sistemik saat mengunduh dan memuat SELURUH ekstensi/plugin di aplikasi MovieRo (ErrorLoadingException: Unable to load plugin ... di AndroidRepositoryManager.kt:235), termasuk bug tampilan/status yang menampilkan ekstensi seolah-olah sudah terunduh padahal gagal dimuat.
+Perbarui UI/UX aplikasi MovieRo (com.moviro.app) pada tiga area berikut berdasarkan tangkapan layar dan referensi tata letak:
 
-Fakta penting:
+Catatan penting penggunaan skill:
 
-· Bug pada tampilan "Terunduh" menipu: secara aktual hampir/seluruh ekstensi mengalami error yang sama seperti Anichin (com.lagradost.cloudstream3.ErrorLoadingException: Unable to load plugin ... pada AndroidRepositoryManager.kt:235).
-· Aplikasi utama sudah direbrand ke com.moviro.app (dan .prerelease), sementara package library compatibility com.lagradost.cloudstream3 dipertahankan.
+· Cek dan gunakan skill relevan yang tersedia di environment Codex (termasuk skill UI seperti oil-ui jika sudah terpasang di workflow codex.yml, serta baca AGENTS.md, AI-POLICY.md, dan COMPOSE.md sebelum mengubah kode).
 
-Aturan dan batasan mutlak:
+1. Halaman Beranda — Banner/Hero Suggestions (seperti tampilan "Nine to Six"):
+   · Hapus tombol aksi Putar, + (Tidak Ada), dan Info dari bagian suggestions/hero di Beranda.
+   · Rancang ulang tampilan suggestions/hero di Beranda agar lebih bersih, modern, dan menarik secara visual (dengan tetap menjaga keterbacaan judul/metadata ringkas).
+   · Pastikan ketika area suggestions/hero di Beranda ditekan/diklik, pengguna langsung diarahkan ke halaman Detail item tersebut.
+2. Halaman Pencarian (seperti tampilan pencarian "hexed"):
+   · Hapus tombol mikrofon (mic) di bar pencarian.
+   · Ganti posisinya dengan tombol Back (kembali) yang berfungsi navigasi mundur dengan baik.
+3. Halaman Detail — Tata Letak Referensi Player + Info + Suggestion Film:
+   · Ubah struktur halaman Detail agar mengikuti pola vertikal:
+     · Paling atas: area Player (seperti referensi player di bagian atas).
+     · Bagian tengah: Info film/serial (judul, rating/metadata, sinopsis, aksi seperti watchlist/unduh/episode/sumber yang tetap berfungsi).
+     · Paling bawah: bagian Suggestion film / rekomendasi terkait yang bisa ditelusuri dan diklik untuk membuka detail item rekomendasi tersebut.
 
-1. JANGAN mengubah applicationId atau namespace aplikasi utama (com.moviro.app / com.moviro.app.prerelease).
-2. JANGAN mengubah package library compatibility (com.lagradost.cloudstream3) yang dipakai oleh plugin.
-3. JANGAN mewajibkan perubahan pada file ekstensi/repository eksternal (.cs3 / plugins.json).
+Aturan dan validasi (AGENTS.md):
 
-Tugas untuk Codex:
-
-1. Telusuri AndroidRepositoryManager.kt (terutama sekitar baris 235) beserta class terkait pengunduhan, penyimpanan file .cs3, pembacaan manifest/metadata plugin, dan classloader/instansiasi plugin.
-2. Cari tahu penyebab utama mengapa SEMUA plugin gagal di-load setelah rebrand ke com.moviro.app (misalnya: pengecekan package name aplikasi, signature/manifest/metadata di dalam .cs3, PathClassLoader/DexClassLoader parent/context, atau pemanggilan class/resource yang mengacu ke package aplikasi lama).
-3. Buat mekanisme kompatibilitas otomatis di dalam aplikasi agar ekstensi bawaan ekosistem CloudStream3 tetap bisa diunduh dan di-load secara otomatis di atas package com.moviro.app tanpa mengubah package aplikasi maupun file ekstensi.
-4. Perbaiki juga bug status/tampilan unduhan/plugin agar ekstensi yang gagal diunduh atau gagal di-load TIDAK ditandai atau dihitung sebagai "Terunduh" (dan tampilkan pesan error asli/penyebabnya dengan jelas).
-5. Tambahkan unit test untuk memverifikasi alur pemuatan plugin & akurasi status gagal/terunduh.
-6. Jalankan validasi:
-   · bash ./gradlew :library:jvmTest :app:testStableDebugUnitTest
-   · bash ./gradlew :app:assembleStableRelease :app:assemblePrereleaseRelease
-     (Hindari :library:checkKotlinAbi karena isu ABI LinkedList pada toolchain/JDK).
+· Jangan mengubah applicationId (com.moviro.app / .prerelease) atau package library com.lagradost.cloudstream3.
+· Pertahankan fitur inti, dukungan Android TV / navigasi D-pad, serta pola arsitektur (MVI untuk UI Compose baru).
+· Jangan menyentuh keystore, signing config, atau secret.
+· Jalankan validasi yang relevan dan laporkan hasilnya (misalnya :library:jvmTest :app:testStableDebugUnitTest dan :app:assembleStableRelease :app:assemblePrereleaseRelease, tanpa menjalankan :library:checkKotlinAbi karena isu ABI LinkedList pada toolchain/JDK).

@@ -68,7 +68,8 @@ class PluginsViewModel : ViewModel() {
             pluginName: String,
             repositoryUrl: String
         ): Boolean {
-            return getPluginPath(context, pluginName, repositoryUrl).exists()
+            val file = getPluginPath(context, pluginName, repositoryUrl)
+            return file.exists() && PluginManager.isPluginLoaded(file.absolutePath)
         }
 
         private suspend fun getPlugins(
@@ -171,7 +172,7 @@ class PluginsViewModel : ViewModel() {
             pluginWrapper.repositoryData.url
         )
 
-        val (success, message) = if (file.exists()) {
+        val (success, message) = if (isLocal || PluginManager.isPluginLoaded(file.absolutePath)) {
             PluginManager.deletePlugin(file) to R.string.plugin_deleted
         } else {
             val isEnabled = pluginWrapper.plugin.status != PROVIDER_STATUS_DOWN

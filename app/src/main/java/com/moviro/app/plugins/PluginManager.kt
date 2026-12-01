@@ -25,6 +25,7 @@ import com.lagradost.cloudstream3.APIHolder
 import com.lagradost.cloudstream3.APIHolder.removePluginMapping
 import com.lagradost.cloudstream3.AllLanguagesName
 import com.lagradost.cloudstream3.AutoDownloadMode
+import com.lagradost.cloudstream3.ErrorLoadingException
 import com.moviro.app.CloudStreamApp.Companion.getKey
 import com.moviro.app.CloudStreamApp.Companion.removeKey
 import com.moviro.app.CloudStreamApp.Companion.setKey
@@ -202,6 +203,18 @@ object PluginManager {
 
     private val classLoaders: MutableMap<PathClassLoader, BasePlugin> =
         HashMap<PathClassLoader, BasePlugin>()
+
+    /** Last loader failure, keyed by the file that failed. Used by the extension UI. */
+    private val loadErrors: MutableMap<String, Throwable> = HashMap()
+    private val loadedPaths: MutableSet<String> = HashSet()
+
+    fun isPluginLoaded(absolutePath: String): Boolean = synchronized(loadedPaths) {
+        loadedPaths.contains(absolutePath)
+    }
+
+    fun getPluginLoadError(absolutePath: String): Throwable? = synchronized(loadErrors) {
+        loadErrors[absolutePath]
+    }
 
     var loadedLocalPlugins = false
         private set
@@ -381,7 +394,7 @@ object PluginManager {
             }
 
             //Omit already existing plugins
-            if (getPluginPath(activity, sitePlugin.internalName, onlineData.repositoryData.url).exists()) {
+            if (isPluginLoaded(getPluginPath(activity, sitePlugin.internalName, onlineData.repositoryData.url).absolutePath)) {
                 Log.i(TAG, "Skip > ${sitePlugin.internalName}")
                 return@mapNotNull null
             }
@@ -595,6 +608,7 @@ object PluginManager {
     internal suspend fun loadPlugin(context: Context, file: File, data: PluginData): Boolean {
         val fileName = file.nameWithoutExtension
         val filePath = file.absolutePath
+        if (isPluginLoaded(filePath)) return true
         currentlyLoading = fileName
         Log.i(TAG, "Loading plugin: $data")
 
@@ -614,14 +628,15 @@ object PluginManager {
             var manifest: BasePlugin.Manifest
             loader.getResourceAsStream("manifest.json").use { stream ->
                 if (stream == null) {
-                    Log.e(TAG, "Failed to load plugin  $fileName: No manifest found")
-                    return false
+                    throw ErrorLoadingException("No manifest.json found in $fileName")
                 }
                 InputStreamReader(stream).use { reader ->
                     manifest = parseJson<BasePlugin.Manifest>(reader.readText())
                 }
             }
 
+            val pluginClassName = manifest.pluginClassName?.takeIf { it.isNotBlank() }
+                ?: throw ErrorLoadingException("Plugin manifest has no pluginClassName")
             val name: String = manifest.name ?: "NO NAME".also {
                 Log.d(TAG, "No manifest name for ${data.internalName}")
             }
@@ -631,12 +646,9 @@ object PluginManager {
 
             @Suppress("UNCHECKED_CAST")
             val pluginClass: Class<*> =
-                loader.loadClass(manifest.pluginClassName) as Class<out BasePlugin?>
+                loader.loadClass(pluginClassName) as Class<out BasePlugin?>
             val pluginInstance: BasePlugin =
                 pluginClass.getDeclaredConstructor().newInstance() as BasePlugin
-
-            // Sets with the proper version
-            setPluginData(data.copy(version = version))
 
             if (plugins.containsKey(filePath)) {
                 Log.i(TAG, "Plugin with name $name already exists")
@@ -673,23 +685,37 @@ object PluginManager {
             } else {
                 pluginInstance.load()
             }
+            // Persist an installation only after every loading step, including plugin.load(),
+            // has succeeded. A file that cannot be instantiated must not appear as downloaded.
+            setPluginData(data.copy(version = version))
+            synchronized(loadedPaths) { loadedPaths.add(filePath) }
+            synchronized(loadErrors) { loadErrors.remove(filePath) }
             Log.i(TAG, "Loaded plugin ${data.internalName} successfully")
             currentlyLoading = null
             true
         } catch (e: Throwable) {
             Log.e(TAG, "Failed to load $file: ${Log.getStackTraceString(e)}")
+            // plugin.load() may have registered providers before throwing. Roll those
+            // registrations back so a retry cannot leave a half loaded extension active.
+            unloadPlugin(filePath)
+            synchronized(loadErrors) { loadErrors[filePath] = e }
+            // Remove any stale persisted record left by an older app version. This also makes
+            // the next repository refresh report the plugin as not downloaded.
+            deletePluginData(data)
             showToast(
                 // context.getActivity(), // we are not always on the main thread
-                context.getString(R.string.plugin_load_fail).format(fileName),
+                "${context.getString(R.string.plugin_load_fail).format(fileName)}: ${e.javaClass.simpleName}: ${e.message}",
                 Toast.LENGTH_LONG
             )
-            currentlyLoading = null
             false
+        } finally {
+            currentlyLoading = null
         }
     }
 
     fun unloadPlugin(absolutePath: String) {
         Log.i(TAG, "Unloading plugin: $absolutePath")
+        synchronized(loadedPaths) { loadedPaths.remove(absolutePath) }
         val plugin = plugins[absolutePath]
         if (plugin == null) {
             Log.w(TAG, "Couldn't find plugin $absolutePath")
@@ -726,6 +752,8 @@ object PluginManager {
         synchronized(plugins) {
             plugins.remove(absolutePath)
         }
+
+        synchronized(loadErrors) { loadErrors.remove(absolutePath) }
 
         synchronized(urlPlugins) {
             urlPlugins.values.removeIf { v -> v == plugin }

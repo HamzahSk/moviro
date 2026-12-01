@@ -1,24 +1,30 @@
 Codex recovery result: success
 Attempts used: 1/5
 Resume turns: 0
-Session ID: 01a22fc7-a54b-7402-8b4e-63173619d210
+Session ID: 01a22ff3-124b-7771-9b81-6489aabe4934
 Last status: completed
 
 Final Codex response:
-Perbaikan selesai: 26 import resource lama diganti menjadi `com.moviro.shared.generated.resources` pada lima file di `shared/src/commonMain/kotlin/com/lagradost/cloudstream4/`:
+Selesai.
 
-- `compose/Button.kt`
-- `compose/Chip.kt`
-- `compose/ColorDialog.kt`
-- `compose/Dialog.kt`
-- `theme/Font.kt`
+Perubahan utama:
 
-Konfigurasi Gradle dan katalog versi sudah benar; package tersebut dikonfirmasi dari `Res.kt` hasil generation. Audit seluruh 107 file Kotlin di `:shared` tidak menemukan referensi resource yang salah lagi. Identitas `com.moviro.app` dan API library `com.lagradost.cloudstream3` tidak diubah.
+- Menambahkan shim ABI `com.lagradost.cloudstream3.plugins.Plugin` yang mewarisi implementasi MovieRo, sehingga plugin `.cs3` lama tetap kompatibel.
+- Loader sekarang:
+  - Memvalidasi manifest dan `pluginClassName`.
+  - Menyimpan metadata hanya setelah `plugin.load()` berhasil.
+  - Menghapus metadata/file gagal dan menyimpan penyebab error asli.
+  - Membersihkan registrasi parsial saat loading gagal.
+- Status “Terunduh” hanya dihitung jika plugin benar-benar berhasil dimuat.
+- File valid secara digest tetap diuji ulang melalui loader.
+- Pesan kegagalan kini menampilkan tipe dan penyebab error.
+- Memperbaiki status UI agar kegagalan menghapus `downloadLocation`.
+- Memperbarui tes lama yang masih mengimpor package aplikasi lama.
+- Menambahkan tes kompatibilitas ABI plugin lama.
 
-Hasil validasi:
+Validasi:
 
-- `bash ./gradlew :shared:compileAndroidMain :library:jvmTest :app:testStableDebugUnitTest`: kompilasi shared berhasil dan 543 test library lulus. Perintah keseluruhan gagal pada `:app:compileStableDebugUnitTestKotlin` karena referensi test aplikasi seperti `AniListApi`, `SubtitleData`, dan `Plugin` belum sesuai dengan package aplikasi.
-- `bash ./gradlew :app:assembleStableRelease :app:assemblePrereleaseRelease`: **berhasil** untuk kedua flavor.
-- `git diff --check`: lulus.
+- `bash ./gradlew :library:jvmTest :app:testStableDebugUnitTest` ✅
+- `bash ./gradlew :app:assembleStableRelease :app:assemblePrereleaseRelease` ✅
 
-`:library:checkKotlinAbi` tidak dijalankan sesuai instruksi.
+Tidak ada perubahan pada `applicationId`, namespace `com.moviro.app`, atau package kompatibilitas `com.lagradost.cloudstream3`.

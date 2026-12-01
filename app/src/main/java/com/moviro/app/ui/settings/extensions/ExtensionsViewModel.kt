@@ -72,7 +72,9 @@ class ExtensionsViewModel : ViewModel() {
         }.flatten().distinctBy { it.plugin.url }
 
         // Iterates over all offline plugins, compares to remote repo and returns the plugins which are outdated
-        val outdatedPlugins = getPluginsOnline().flatMap { savedData ->
+        val outdatedPlugins = getPluginsOnline().filter {
+            PluginManager.isPluginLoaded(it.filePath)
+        }.flatMap { savedData ->
             onlinePlugins.filter { onlineData -> savedData.internalName == onlineData.plugin.internalName }
                 .map { onlineData ->
                     PluginManager.OnlinePluginData(savedData, onlineData)

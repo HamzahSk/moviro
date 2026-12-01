@@ -77,7 +77,10 @@ data class Plugin(
     val downloadLocation: String?,
     val repository: Uuid,
     override val uuid: Uuid = Uuid.random()
-) : UniqueItem
+) : UniqueItem {
+    fun downloadFailed(cause: Throwable): Plugin =
+        copy(status = PluginStatus.Failed(cause), downloadLocation = null)
+}
 
 @Immutable
 data class PluginInfo(
@@ -943,7 +946,9 @@ class ExtensionsViewModel2(
         }.onFailure { t ->
             updateState {
                 copy(plugins = plugins.updating(plugin.uuid) {
-                    copy(status = PluginStatus.Failed(t))
+                    // A failed load/download must never retain the previous file path; that path
+                    // is the source of truth for the "Downloaded" counters and actions.
+                    downloadFailed(t)
                 })
             }
             return false

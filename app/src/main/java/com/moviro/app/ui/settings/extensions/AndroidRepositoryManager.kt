@@ -143,8 +143,11 @@ object AndroidRepositoryManager : RepositoryManager {
                             internalName = plugin.internalName,
                             digest = DigestPair.parse(plugin.fileHash)
                         ),
-                        status = PluginStatus.Idle,
-                        downloadLocation = if (file.exists()) {
+                        status = PluginManager.getPluginLoadError(file.absolutePath)
+                            ?.let(PluginStatus::Failed) ?: PluginStatus.Idle,
+                        // A leftover .cs3 file is not an installation. It is only considered
+                        // downloaded after PluginManager has instantiated and loaded it.
+                        downloadLocation = if (file.exists() && PluginManager.isPluginLoaded(file.absolutePath)) {
                             file.absolutePath
                         } else {
                             null
@@ -181,7 +184,28 @@ object AndroidRepositoryManager : RepositoryManager {
          * Because if the file digest is correct, then why do we need to do a network connection?
          * */
         if (isFileDigest(file, source.digest)) {
-            return@withContext file.absolutePath
+            // The digest only proves that bytes were downloaded. Make sure the plugin is also
+            // loadable, otherwise stale files would be shown as downloaded forever.
+            if (PluginManager.isPluginLoaded(file.absolutePath)) {
+                return@withContext file.absolutePath
+            }
+            val loaded = PluginManager.loadPlugin(
+                context = context,
+                file = file,
+                data = PluginData(
+                    internalName = source.internalName,
+                    url = source.pluginUrl,
+                    isOnline = true,
+                    filePath = file.absolutePath,
+                    version = PLUGIN_VERSION_NOT_SET
+                )
+            )
+            if (loaded) return@withContext file.absolutePath
+            val cause = PluginManager.getPluginLoadError(file.absolutePath)
+            file.delete()
+            throw ErrorLoadingException(
+                "Unable to load plugin ${source.internalName}: ${cause?.message ?: "unknown loader error"}"
+            ).also { error -> cause?.let(error::initCause) }
         }
 
         val tempFile = File.createTempFile(file.name, ".tmp", context.cacheDir)
@@ -232,7 +256,11 @@ object AndroidRepositoryManager : RepositoryManager {
             )
         )
         if (!result) {
-            throw ErrorLoadingException("Unable to load plugin ${source.internalName}")
+            val cause = PluginManager.getPluginLoadError(file.absolutePath)
+            file.delete()
+            throw ErrorLoadingException(
+                "Unable to load plugin ${source.internalName}: ${cause?.message ?: "unknown loader error"}"
+            ).also { error -> cause?.let(error::initCause) }
         }
 
         return@withContext file.absolutePath
@@ -240,7 +268,7 @@ object AndroidRepositoryManager : RepositoryManager {
 
     override fun getLocalPlugins(localUuid: Uuid): List<Plugin> {
         val plugins = PluginManager.getPluginsLocal()
-        return plugins.map { plugin ->
+        return plugins.filter { PluginManager.isPluginLoaded(it.filePath) }.map { plugin ->
             Plugin(
                 info = PluginInfo(
                     name = plugin.internalName,

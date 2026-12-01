@@ -1,6 +1,6 @@
 package com.lagradost.cloudstream3
 
-import com.lagradost.cloudstream3.syncproviders.providers.AniListApi
+import com.moviro.app.syncproviders.providers.AniListApi
 import com.lagradost.cloudstream3.utils.AppUtils.parseJson
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull

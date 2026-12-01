@@ -2,7 +2,8 @@ package com.lagradost.cloudstream3.ui
 
 import com.lagradost.cloudstream3.LoadResponse
 import com.lagradost.cloudstream3.MainAPI
-import com.lagradost.cloudstream3.MainActivity.Companion.afterPluginsLoadedEvent
+import com.moviro.app.MainActivity.Companion.afterPluginsLoadedEvent
+import com.moviro.app.ui.APIRepository
 import com.lagradost.cloudstream3.TvType
 import com.lagradost.cloudstream3.mvvm.Resource
 import com.lagradost.cloudstream3.newMovieLoadResponse
