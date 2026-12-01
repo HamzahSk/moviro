@@ -1,18 +1,24 @@
-Perbaiki kegagalan kompilasi pada task :shared:compileAndroidMain akibat error Unresolved reference 'generated' dan Unresolved reference 'Res' di module :shared.
+Perbaiki kegagalan sistemik saat mengunduh dan memuat SELURUH ekstensi/plugin di aplikasi MovieRo (ErrorLoadingException: Unable to load plugin ... di AndroidRepositoryManager.kt:235), termasuk bug tampilan/status yang menampilkan ekstensi seolah-olah sudah terunduh padahal gagal dimuat.
 
-Konteks proyek:
+Fakta penting:
 
-· Aplikasi utama sudah direbrand ke com.moviro.app (dengan flavor stable dan prerelease).
-· Package library com.lagradost.cloudstream3 tetap dipertahankan untuk kompatibilitas binary extension.
-· File yang error saat ini berada di shared/src/commonMain/kotlin/com/lagradost/cloudstream4/... (antara lain compose/Button.kt, compose/Chip.kt, compose/ColorDialog.kt, compose/Dialog.kt, dan theme/Font.kt), serta cek juga seluruh file lain di :shared jika ada referensi serupa.
+· Bug pada tampilan "Terunduh" menipu: secara aktual hampir/seluruh ekstensi mengalami error yang sama seperti Anichin (com.lagradost.cloudstream3.ErrorLoadingException: Unable to load plugin ... pada AndroidRepositoryManager.kt:235).
+· Aplikasi utama sudah direbrand ke com.moviro.app (dan .prerelease), sementara package library compatibility com.lagradost.cloudstream3 dipertahankan.
 
-Tugas yang harus dilakukan:
+Aturan dan batasan mutlak:
 
-1. Periksa konfigurasi Compose Multiplatform / resource generation di shared/build.gradle.kts dan gradle/libs.versions.toml (termasuk package Res / generated resources yang dihasilkan oleh Compose Multiplatform).
-2. Perbarui import *.generated.* dan referensi Res di seluruh file :shared (baik commonMain, androidMain, maupun source set lain di :shared) agar sesuai dengan package resource yang benar-benar di-generate oleh :shared.
-3. Pastikan tidak ada perubahan yang merusak kompatibilitas binary extension (com.lagradost.cloudstream3) maupun identitas aplikasi com.moviro.app.
-4. Jalankan validasi build & unit test yang relevan, seperti:
-   · bash ./gradlew :shared:compileAndroidMain :library:jvmTest :app:testStableDebugUnitTest
+1. JANGAN mengubah applicationId atau namespace aplikasi utama (com.moviro.app / com.moviro.app.prerelease).
+2. JANGAN mengubah package library compatibility (com.lagradost.cloudstream3) yang dipakai oleh plugin.
+3. JANGAN mewajibkan perubahan pada file ekstensi/repository eksternal (.cs3 / plugins.json).
+
+Tugas untuk Codex:
+
+1. Telusuri AndroidRepositoryManager.kt (terutama sekitar baris 235) beserta class terkait pengunduhan, penyimpanan file .cs3, pembacaan manifest/metadata plugin, dan classloader/instansiasi plugin.
+2. Cari tahu penyebab utama mengapa SEMUA plugin gagal di-load setelah rebrand ke com.moviro.app (misalnya: pengecekan package name aplikasi, signature/manifest/metadata di dalam .cs3, PathClassLoader/DexClassLoader parent/context, atau pemanggilan class/resource yang mengacu ke package aplikasi lama).
+3. Buat mekanisme kompatibilitas otomatis di dalam aplikasi agar ekstensi bawaan ekosistem CloudStream3 tetap bisa diunduh dan di-load secara otomatis di atas package com.moviro.app tanpa mengubah package aplikasi maupun file ekstensi.
+4. Perbaiki juga bug status/tampilan unduhan/plugin agar ekstensi yang gagal diunduh atau gagal di-load TIDAK ditandai atau dihitung sebagai "Terunduh" (dan tampilkan pesan error asli/penyebabnya dengan jelas).
+5. Tambahkan unit test untuk memverifikasi alur pemuatan plugin & akurasi status gagal/terunduh.
+6. Jalankan validasi:
+   · bash ./gradlew :library:jvmTest :app:testStableDebugUnitTest
    · bash ./gradlew :app:assembleStableRelease :app:assemblePrereleaseRelease
-     (Catatan: hindari :library:checkKotlinAbi karena isu ABI LinkedList pada toolchain/JDK).
-5. Laporkan ringkasan file yang diubah serta hasil perintah validasi yang dijalankan.
+     (Hindari :library:checkKotlinAbi karena isu ABI LinkedList pada toolchain/JDK).
