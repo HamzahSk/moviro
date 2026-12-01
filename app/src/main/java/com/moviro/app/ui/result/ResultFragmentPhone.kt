@@ -440,7 +440,7 @@ open class ResultFragmentPhone : BaseFragment<FragmentResultSwipeBinding>(
         updateUIEvent += ::updateUI
 
         resultBinding = binding.fragmentResult
-        recommendationBinding = binding.resultRecommendations
+        recommendationBinding = binding.fragmentResult.resultRecommendations
         syncBinding = binding.resultSync
 
         // Set up trailer player
@@ -1497,21 +1497,18 @@ open class ResultFragmentPhone : BaseFragment<FragmentResultSwipeBinding>(
         binding?.apply {
             resultRecommendationsBtt.isGone = isInvalid
             resultRecommendationsBtt.setOnClickListener {
-                val nextFocusDown = if (resultOverlappingPanels.getSelectedPanel().ordinal == 1) {
-                    resultOverlappingPanels.openEndPanel()
-                    R.id.result_recommendations
-                } else {
-                    resultOverlappingPanels.closePanels()
-                    R.id.result_description
-                }
-                resultBinding?.apply {
-                    resultRecommendationsBtt.nextFocusDownId = nextFocusDown
-                    resultSearch.nextFocusDownId = nextFocusDown
-                    resultOpenInBrowser.nextFocusDownId = nextFocusDown
-                    resultShare.nextFocusDownId = nextFocusDown
+                resultBinding?.resultScroll?.let { scroll ->
+                    recommendationBinding?.root?.let { recommendations ->
+                        val bounds = android.graphics.Rect()
+                        recommendations.getDrawingRect(bounds)
+                        scroll.offsetDescendantRectToMyCoords(recommendations, bounds)
+                        scroll.smoothScrollTo(0, bounds.top)
+                        recommendationBinding?.resultRecommendationsList?.requestFocus()
+                    }
                 }
             }
-            resultOverlappingPanels.setEndPanelLockState(if (isInvalid) OverlappingPanelsLayout.LockState.CLOSE else OverlappingPanelsLayout.LockState.UNLOCKED)
+            // Recommendations are inline; swiping still opens the existing sync panel.
+            resultOverlappingPanels.setEndPanelLockState(OverlappingPanelsLayout.LockState.CLOSE)
 
             rec?.map { it.apiName }?.distinct()?.let { apiNames ->
                 // very dirty selection

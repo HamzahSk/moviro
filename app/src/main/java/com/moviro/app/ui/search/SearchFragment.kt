@@ -1,10 +1,6 @@
 package com.moviro.app.ui.search
 
-import android.app.Activity
-import android.content.Intent
 import android.content.DialogInterface
-import android.speech.RecognizerIntent
-import android.speech.SpeechRecognizer
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -22,7 +18,6 @@ import androidx.fragment.app.activityViewModels
 import androidx.preference.PreferenceManager
 import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.LinearLayoutManager
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.view.doOnLayout
 import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.google.android.material.bottomsheet.BottomSheetDialog
@@ -81,7 +76,6 @@ import com.moviro.app.utils.UIHelper.dismissSafe
 import com.moviro.app.utils.UIHelper.fixSystemBarsPadding
 import com.moviro.app.utils.UIHelper.getSpanCount
 import com.moviro.app.utils.UIHelper.hideKeyboard
-import java.util.Locale
 import java.util.concurrent.locks.ReentrantLock
 
 class SearchFragment : BaseFragment<FragmentSearchBinding>(
@@ -112,18 +106,6 @@ class SearchFragment : BaseFragment<FragmentSearchBinding>(
 
     private val searchViewModel: SearchViewModel by activityViewModels()
     private var bottomSheetDialog: BottomSheetDialog? = null
-
-    private val speechRecognizerLauncher =
-        registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
-            if (result.resultCode == Activity.RESULT_OK) {
-                val data: Intent? = result.data
-                val matches = data?.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS)
-                if (!matches.isNullOrEmpty()) {
-                    val recognizedText = matches[0]
-                    binding?.mainSearch?.setQuery(recognizedText, true)
-                }
-            }
-        }
 
     override fun pickLayout(): Int? =
         if (isLayout(TV or EMULATOR)) R.layout.fragment_search_tv else R.layout.fragment_search
@@ -252,30 +234,10 @@ class SearchFragment : BaseFragment<FragmentSearchBinding>(
             searchLoadingBar.alpha = 0f
         }
 
-        binding.voiceSearch.setOnClickListener { searchView ->
-            searchView?.context?.let { ctx ->
-                try {
-                    if (!SpeechRecognizer.isRecognitionAvailable(ctx)) {
-                        showToast(R.string.speech_recognition_unavailable)
-                    } else {
-                        val intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
-                            putExtra(
-                                RecognizerIntent.EXTRA_LANGUAGE_MODEL,
-                                RecognizerIntent.LANGUAGE_MODEL_FREE_FORM
-                            )
-                            putExtra(RecognizerIntent.EXTRA_LANGUAGE, Locale.getDefault())
-                            putExtra(
-                                RecognizerIntent.EXTRA_PROMPT,
-                                ctx.getString(R.string.begin_speaking)
-                            )
-                        }
-                        speechRecognizerLauncher.launch(intent)
-                    }
-                } catch (_: Throwable) {
-                    // launch may throw
-                    showToast(R.string.speech_recognition_unavailable)
-                }
-            }
+        binding.searchBack.setOnClickListener {
+            hideKeyboard()
+            activity?.detachBackPressedCallback("SearchFragment")
+            dispatchBackPressed()
         }
 
         val searchExitIcon =
