@@ -1,10 +1,10 @@
-# Panduan agen untuk Moviro / CloudStream
+# Panduan agen untuk MovieRo
 
 ## Struktur proyek
 
-- Aplikasi media Android berbasis Kotlin; nama root Gradle masih `CloudStream`.
-- `app/`: aplikasi Android, player, UI XML/ViewBinding dan Compose, serta integrasi Android/TV. Application ID stable: `com.lagradost.cloudstream3`.
-- `library/`: API provider/extension, extractor, jaringan, dan model Kotlin Multiplatform. Perubahan API harus mempertahankan kompatibilitas biner extension.
+- Aplikasi media Android berbasis Kotlin; nama root Gradle `MovieRo`.
+- `app/`: aplikasi Android, player, UI XML/ViewBinding dan Compose, serta integrasi Android/TV. Application ID stable: `com.moviro.app`.
+- `library/`: API provider/extension, extractor, jaringan, dan model Kotlin Multiplatform. Perubahan API harus mempertahankan kompatibilitas biner extension; package API `com.lagradost.cloudstream3` tetap dipertahankan.
 - `shared/`: UI Compose dan state/preference bersama; gunakan dependency yang kompatibel dengan Kotlin Multiplatform di `commonMain`.
 - `docs/`: konfigurasi dokumentasi Dokka.
 - `desktopApp/`: modul opsional, hanya disertakan jika direktorinya tersedia.

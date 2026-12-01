@@ -238,7 +238,7 @@
                                 android:textStyle="bold"
                                 tools:text="The Perfect Run The Perfect Run" />
 
-                            <com.lagradost.cloudstream3.widget.FlowLayout
+                            <com.moviro.app.widget.FlowLayout
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
                                 app:itemSpacing="10dp">
@@ -279,7 +279,7 @@
                                     android:id="@+id/result_meta_duration"
                                     style="@style/ResultInfoText"
                                     tools:text="121min" />
-                            </com.lagradost.cloudstream3.widget.FlowLayout>
+                            </com.moviro.app.widget.FlowLayout>
                             <TextView
                                 android:id="@+id/result_description"
                                 android:layout_width="match_parent"
@@ -544,7 +544,7 @@
                                 </com.google.android.material.button.MaterialButton>
                             </LinearLayout>
 
-                            <com.lagradost.cloudstream3.ui.download.button.DownloadButton
+                            <com.moviro.app.ui.download.button.DownloadButton
                                 android:id="@+id/download_button"
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
@@ -557,7 +557,7 @@
                             android:layout_height="wrap_content"
                             android:orientation="vertical">
 
-                            <com.lagradost.cloudstream3.widget.FlowLayout
+                            <com.moviro.app.widget.FlowLayout
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
                                 android:layout_marginBottom="10dp"
@@ -661,7 +661,7 @@
                                     android:textSize="17sp"
                                     android:textStyle="normal"
                                     tools:text="8 Episodes" />
-                            </com.lagradost.cloudstream3.widget.FlowLayout>
+                            </com.moviro.app.widget.FlowLayout>
                             <LinearLayout
                                 android:id="@+id/result_next_airing_holder"
                                 android:layout_width="wrap_content"

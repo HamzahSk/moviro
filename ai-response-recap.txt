@@ -1,28 +1,24 @@
 Codex recovery result: success
 Attempts used: 1/5
 Resume turns: 0
-Session ID: 01a22eee-c904-7ee3-99c3-2f01cd015a61
+Session ID: 01a22f66-a7d5-7561-81a4-b3a64e1f0e39
 Last status: completed
 
 Final Codex response:
-Perubahan UI sudah diterapkan mengikuti oil-ui, AGENTS.md, AI-POLICY.md, dan COMPOSE.md.
+Implementasi rebrand MovieRo selesai:
 
-- **Home:** header ringkas dengan Search yang tetap terlihat saat banner gagal dimuat; banner lebih pendek dan bottom navigation dirapatkan menjadi 64dp. Item Search di bottom nav memang sudah tersembunyi.
-- **Search:** input lebih lembut, filter pill horizontal, riwayat lebih rapi, target sentuh tombol hapus 48dp, dan aksi “Hapus riwayat” lebih ringan.
-- **Library:** tab status tetap di atas area konten dan dapat digeser horizontal; poster serta floating action diperhalus.
-- **Detail:** source selector horizontal tepat di bawah banner, genre pill, sinopsis lebih lega, CTA dan kontrol episode diperhalus. Pill provider membuka pencarian judul pada provider pilihan; pengguna tetap memilih hasil yang cocok.
-- **Kebersihan UI:** menghapus resource genre lama yang tidak dipakai, markup mati, dekorasi tersembunyi, dan wrapper sinopsis redundan. Layout judul episode/download disederhanakan.
+- Package aplikasi dipindahkan ke `com.moviro.app`; `applicationId`, namespace, manifest, flavor suffix, Compose/shared namespace, import, dan path Kotlin diperbarui.
+- Nama UI, notifikasi, metadata, dan resource aplikasi diganti menjadi MovieRo.
+- Package library `com.lagradost.cloudstream3` dipertahankan untuk kompatibilitas binary extension.
+- 67 resource gambar tanpa referensi dihapus setelah audit referensi statis/dinamis.
+- Bahasa UI aplikasi dipangkas menjadi English dan Indonesian. Bahasa extension/provider/subtitle tetap tidak dibatasi.
+- Ditambahkan pengujian identitas aplikasi dan kompatibilitas plugin lama.
+- Manifest APK diverifikasi: `com.moviro.app`, `com.moviro.app.prerelease`, label MovieRo, dan entry point plugin lama tersedia.
 
-Kode fitur download, playback/extractor, bookmark/status, history, dan casting dipertahankan. Tidak ada perubahan package, application ID, versi, dependency, atau `commonMain`.
+Validasi:
 
-Validasi yang dijalankan:
-
-```bash
-bash ./gradlew :app:testPrereleaseDebugUnitTest :library:jvmTest --no-daemon
-bash ./gradlew :app:lintPrereleaseDebug :app:testPrereleaseDebugUnitTest --no-daemon
-git diff --check
-```
-
-Hasil akhir **BUILD SUCCESSFUL**: 12 test aplikasi dan 543 test library lulus. Lint selesai dengan **0 error dan 615 warning**. Error kompatibilitas API 23 yang sempat ditemukan sudah diperbaiki.
-
-**Batas verifikasi:** tampilan aktual, alur remote Android TV, dan review visual independen belum dilakukan karena tidak tersedia emulator/perangkat terhubung. Ukuran APK dan performa rendering juga belum diukur.
+- `bash ./gradlew :app:assembleStableRelease :app:assemblePrereleaseRelease` berhasil.
+- `bash ./gradlew :app:testPrereleaseDebugUnitTest :library:jvmTest` berhasil.
+- `bash ./gradlew :library:checkKotlinAbi` gagal karena perubahan ABI JVM `LinkedList.addFirst/addLast/removeFirst/removeLast` yang berasal dari toolchain Kotlin/JDK, bukan perubahan API library.
+- `bash ./gradlew lint check` gagal karena task ABI yang sama.
+- Tidak ada perubahan dependency, secret, keystore, atau konfigurasi signing.

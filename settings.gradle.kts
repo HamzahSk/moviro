@@ -17,7 +17,7 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "CloudStream"
+rootProject.name = "MovieRo"
 include(":app", ":shared", ":library", ":docs")
 
 // Some checkouts only contain the Android and shared modules.

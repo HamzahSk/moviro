@@ -79,6 +79,14 @@ jobs:
           # Signing material must never enter a saved configuration cache.
           cache-disabled: true
 
+      - name: Run unit tests
+        env:
+          FLAVOR: ${{ matrix.flavor }}
+        run: |
+          set -euo pipefail
+          bash ./gradlew :library:jvmTest ":app:test${FLAVOR^}DebugUnitTest" \
+            --no-configuration-cache --no-daemon
+
       - name: Build release APKs for every ABI
         env:
           FLAVOR: ${{ matrix.flavor }}
