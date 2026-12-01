@@ -16,51 +16,10 @@
         tools:visibility="visible">
 
         <ProgressBar
-            android:layout_width="50dp"
-            android:layout_height="50dp"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
             android:layout_gravity="center"
-            android:visibility="gone"
-            tools:visibility="gone" />
-
-        <com.facebook.shimmer.ShimmerFrameLayout
-            android:id="@+id/home_loading_shimmer"
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:layout_gravity="center"
-            android:orientation="vertical"
-            app:shimmer_auto_start="true"
-            app:shimmer_base_alpha="0.2"
-            app:shimmer_duration="@integer/loading_time"
-            app:shimmer_highlight_alpha="0.3">
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="vertical">
-
-                <View
-                    android:layout_width="match_parent"
-                    android:layout_height="500dp"
-                    android:alpha="0.25"
-                    android:background="@color/grayShimmer" />
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="@dimen/result_padding"
-                    android:layout_marginTop="@dimen/result_padding"
-
-                    android:layout_marginEnd="@dimen/result_padding"
-                    android:orientation="vertical">
-
-                    <include layout="@layout/loading_list" />
-
-                    <include layout="@layout/loading_list" />
-
-                    <include layout="@layout/loading_list" />
-                </LinearLayout>
-            </LinearLayout>
-        </com.facebook.shimmer.ShimmerFrameLayout>
+            android:indeterminateTint="?attr/colorPrimary" />
 
         <LinearLayout
             android:id="@+id/home_api_holder"
@@ -82,7 +41,7 @@
                 android:background="@drawable/player_button_tv_attr_no_bg"
                 android:gravity="center_vertical"
                 android:nextFocusLeft="@id/nav_rail_view"
-                android:nextFocusRight="@id/home_search" />
+                android:nextFocusRight="@id/home_search_action" />
 
             <ImageView
                 android:id="@+id/home_preview_reload_provider"
@@ -110,7 +69,7 @@
                 android:background="@drawable/player_button_tv_attr_no_bg"
                 android:contentDescription="@string/search"
                 android:nextFocusLeft="@id/home_change_api"
-                android:nextFocusRight="@id/home_search"
+                android:nextFocusRight="@id/home_search_action"
                 android:nextFocusDown="@id/home_preview_info_btt"
                 android:padding="10dp"
                 android:src="@drawable/search_icon"
@@ -191,16 +150,6 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:visibility="gone" />
-
-    <com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton
-        android:id="@+id/home_api_fab"
-        style="@style/ExtendedFloatingActionButton"
-        android:text="@string/home_source"
-        android:textColor="?attr/textColor"
-        android:visibility="gone"
-        app:icon="@drawable/ic_baseline_filter_list_24"
-        tools:ignore="ContentDescription"
-        tools:visibility="visible" />
 
     <com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton
         android:id="@+id/home_random"

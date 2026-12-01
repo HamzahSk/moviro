@@ -1,1 +1,3 @@
-shared/src/androidMain/kotlin/com/lagradost/cloudstream4/theme/ColorPreference.kt
+app/src/main/java/com/lagradost/cloudstream3/ui/library/LoadingPosterAdapter.kt
+app/src/main/res/layout/loading_list.xml
+app/src/main/res/layout/loading_poster_dynamic.xml

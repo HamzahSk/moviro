@@ -1,16 +1,20 @@
 package com.lagradost.cloudstream3.ui.home
 
+import android.content.Context
 import android.os.Bundle
 import android.os.Parcelable
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.appcompat.app.AlertDialog
-import androidx.appcompat.widget.SearchView
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.platform.ComposeView
+import androidx.compose.ui.platform.ViewCompositionStrategy
 import androidx.core.content.ContextCompat
+import androidx.core.graphics.toColorInt
 import androidx.core.view.isGone
 import androidx.core.view.isVisible
-import androidx.lifecycle.LifecycleOwner
+import androidx.lifecycle.Observer
 import androidx.lifecycle.findViewTreeLifecycleOwner
 import androidx.recyclerview.widget.RecyclerView
 import androidx.viewbinding.ViewBinding
@@ -22,29 +26,36 @@ import com.lagradost.cloudstream3.CloudStreamApp.Companion.getActivity
 import com.lagradost.cloudstream3.CommonActivity.activity
 import com.lagradost.cloudstream3.HomePageList
 import com.lagradost.cloudstream3.LoadResponse
+import com.lagradost.cloudstream3.MainAPI
 import com.lagradost.cloudstream3.MainActivity
 import com.lagradost.cloudstream3.R
 import com.lagradost.cloudstream3.SearchResponse
+import com.lagradost.cloudstream3.TvType
 import com.lagradost.cloudstream3.databinding.FragmentHomeHeadBinding
 import com.lagradost.cloudstream3.databinding.FragmentHomeHeadTvBinding
 import com.lagradost.cloudstream3.mvvm.Resource
 import com.lagradost.cloudstream3.mvvm.debugException
 import com.lagradost.cloudstream3.mvvm.logError
 import com.lagradost.cloudstream3.mvvm.observe
+import com.lagradost.cloudstream3.ui.APIRepository.Companion.noneApi
+import com.lagradost.cloudstream3.ui.APIRepository.Companion.randomApi
 import com.lagradost.cloudstream3.ui.ViewHolderState
 import com.lagradost.cloudstream3.ui.WatchType
+import com.lagradost.cloudstream3.ui.home.HomeFragment.Companion.selectHomepage
 import com.lagradost.cloudstream3.ui.result.FOCUS_SELF
 import com.lagradost.cloudstream3.ui.result.ResultFragment.bindLogo
 import com.lagradost.cloudstream3.ui.result.ResultViewModel2
 import com.lagradost.cloudstream3.ui.result.START_ACTION_RESUME_LATEST
 import com.lagradost.cloudstream3.ui.result.getId
 import com.lagradost.cloudstream3.ui.result.setLinearListLayout
+import com.lagradost.cloudstream3.ui.setRecycledViewPool
 import com.lagradost.cloudstream3.ui.search.SEARCH_ACTION_LOAD
 import com.lagradost.cloudstream3.ui.search.SEARCH_ACTION_SHOW_METADATA
 import com.lagradost.cloudstream3.ui.search.SearchClickCallback
 import com.lagradost.cloudstream3.ui.settings.Globals.EMULATOR
 import com.lagradost.cloudstream3.ui.settings.Globals.TV
 import com.lagradost.cloudstream3.ui.settings.Globals.isLayout
+import com.lagradost.cloudstream3.utils.AppContextUtils.filterProviderByPreferredMedia
 import com.lagradost.cloudstream3.utils.AppContextUtils.html
 import com.lagradost.cloudstream3.utils.AppContextUtils.setDefaultFocus
 import com.lagradost.cloudstream3.utils.DataStoreHelper
@@ -52,9 +63,8 @@ import com.lagradost.cloudstream3.utils.SingleSelectionHelper.showBottomDialog
 import com.lagradost.cloudstream3.utils.SingleSelectionHelper.showOptionSelectStringRes
 import com.lagradost.cloudstream3.utils.UIHelper.fixPaddingStatusbarMargin
 import com.lagradost.cloudstream3.utils.UIHelper.fixPaddingStatusbarView
+import com.lagradost.cloudstream3.utils.UIHelper.navigate
 import com.lagradost.cloudstream3.utils.UIHelper.populateChips
-import androidx.core.graphics.toColorInt
-import com.lagradost.cloudstream3.ui.setRecycledViewPool
 
 class HomeParentItemAdapterPreview(
     private val viewModel: HomeViewModel,
@@ -302,8 +312,18 @@ class HomeParentItemAdapterPreview(
         private val previewViewpager: ViewPager2 =
             itemView.findViewById(R.id.home_preview_viewpager)
 
-        private val homePreviewShimmer: com.facebook.shimmer.ShimmerFrameLayout? =
+        private val homePreviewShimmer: View? =
             itemView.findViewById(R.id.home_preview_shimmer)
+
+        private val selectedSource = mutableStateOf(viewModel.apiName.value)
+        private val sourceOptions = mutableStateOf(itemView.context.homeSourceOptions(selectedSource.value))
+        private val sourceSelector: ComposeView? = itemView.findViewById(R.id.home_source_controls)
+        private val searchAction: ComposeView? = itemView.findViewById(R.id.home_search_action)
+
+        private val apiNameObserver = Observer<String> { apiName ->
+            selectedSource.value = apiName
+            sourceOptions.value = itemView.context.homeSourceOptions(apiName)
+        }
 
         private val previewViewpagerText: ViewGroup =
             itemView.findViewById(R.id.home_preview_viewpager_text)
@@ -475,6 +495,7 @@ class HomeParentItemAdapterPreview(
 
         fun onViewDetachedFromWindow() {
             previewViewpager.unregisterOnPageChangeCallback(previewCallback)
+            viewModel.apiName.removeObserver(apiNameObserver)
         }
 
         private val toggleList = listOf<Pair<Chip, WatchType>>(
@@ -490,6 +511,39 @@ class HomeParentItemAdapterPreview(
         fun bind() = Unit
 
         init {
+            searchAction?.apply {
+                setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
+                setContent {
+                    com.lagradost.cloudstream4.compose.CloudStreamThemeAppSettings {
+                        HomeSearchAction(onClick = {
+                            itemView.context.getActivity()?.navigate(R.id.navigation_search)
+                        })
+                    }
+                }
+            }
+
+            sourceSelector?.apply {
+                setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
+                setContent {
+                    com.lagradost.cloudstream4.compose.CloudStreamThemeAppSettings {
+                        HomeSourceSelector(
+                            options = sourceOptions.value,
+                            selectedApiName = selectedSource.value,
+                            onSourceSelected = { apiName ->
+                                selectedSource.value = apiName
+                                viewModel.loadAndCancel(apiName, forceReload = true, fromUI = true)
+                            },
+                            onManageSources = {
+                                itemView.context.selectHomepage(selectedSource.value) { apiName ->
+                                    selectedSource.value = apiName
+                                    viewModel.loadAndCancel(apiName, forceReload = true, fromUI = true)
+                                }
+                            },
+                        )
+                    }
+                }
+            }
+
             previewViewpager.setPageTransformer(HomeScrollTransformer())
 
             previewViewpager.adapter = previewAdapter
@@ -577,19 +631,6 @@ class HomeParentItemAdapterPreview(
                 }
             }
 
-            (binding as? FragmentHomeHeadBinding)?.apply {
-                homeSearch.setOnQueryTextListener(object : SearchView.OnQueryTextListener {
-                    override fun onQueryTextSubmit(query: String): Boolean {
-                        viewModel.queryTextSubmit(query)
-                        return true
-                    }
-
-                    override fun onQueryTextChange(newText: String): Boolean {
-                        viewModel.queryTextChange(newText)
-                        return true
-                    }
-                })
-            }
         }
 
         private fun updatePreview(preview: Resource<Pair<Boolean, List<LoadResponse>>>) {
@@ -603,7 +644,6 @@ class HomeParentItemAdapterPreview(
 
             when (preview) {
                 is Resource.Success -> {
-                    homePreviewShimmer?.stopShimmer()
                     homePreviewShimmer?.isGone = true
                     previewAdapter.submitList(preview.value.second)
                     previewAdapter.hasMoreItems = preview.value.first
@@ -639,11 +679,9 @@ class HomeParentItemAdapterPreview(
                     previewViewpager.isGone = true
                     previewViewpagerText.isGone = true
                     homePreviewShimmer?.isVisible = true
-                    homePreviewShimmer?.startShimmer()
                 }
 
                 else -> {
-                    homePreviewShimmer?.stopShimmer()
                     homePreviewShimmer?.isGone = true
                     previewAdapter.submitList(listOf())
                     previewViewpager.setCurrentItem(0, false)
@@ -722,6 +760,9 @@ class HomeParentItemAdapterPreview(
 
         fun onViewAttachedToWindow() {
             previewViewpager.registerOnPageChangeCallback(previewCallback)
+            itemView.findViewTreeLifecycleOwner()?.let { lifecycleOwner ->
+                viewModel.apiName.observe(lifecycleOwner, apiNameObserver)
+            }
 
             previewViewpager.apply {
                 observe(viewModel.preview) {
@@ -749,6 +790,41 @@ class HomeParentItemAdapterPreview(
                     toggleListHolder?.isGone = visible.isEmpty()
                 }
             }
+        }
+    }
+}
+
+private fun Context.homeSourceOptions(selectedApiName: String?): List<HomeSourceOption> {
+    val pinnedNames = DataStoreHelper.pinnedProviders.toList()
+    val pinnedNameSet = pinnedNames.toSet()
+    val selectedTypes = DataStoreHelper.homePreference
+    val providers = filterProviderByPreferredMedia()
+        .filter { provider ->
+            val isPinned = provider.name in pinnedNameSet
+            val isHiddenNsfw = isPinned &&
+                TvType.NSFW !in selectedTypes &&
+                provider.supportedTypes.all { it == TvType.NSFW }
+
+            !isHiddenNsfw &&
+                (
+                    provider.name == selectedApiName ||
+                        isPinned ||
+                        provider.supportedTypes.any(selectedTypes::contains)
+                    )
+        }
+        .sortedWith(
+            compareBy<MainAPI>(
+                { it.name != selectedApiName },
+                { pinnedNames.indexOf(it.name).let { index -> if (index < 0) Int.MAX_VALUE else index } },
+                { it.name.lowercase() },
+            )
+        )
+
+    return buildList {
+        add(HomeSourceOption(noneApi.name, getString(R.string.none)))
+        add(HomeSourceOption(randomApi.name, getString(R.string.home_random)))
+        providers.forEach { provider ->
+            add(HomeSourceOption(provider.name, provider.name))
         }
     }
 }

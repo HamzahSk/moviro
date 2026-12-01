@@ -52,7 +52,6 @@ import com.lagradost.cloudstream3.utils.AppContextUtils.reduceDragSensitivity
 import com.lagradost.cloudstream3.utils.DataStoreHelper.currentAccount
 import com.lagradost.cloudstream3.utils.SingleSelectionHelper.showBottomDialog
 import com.lagradost.cloudstream3.utils.UIHelper.fixSystemBarsPadding
-import com.lagradost.cloudstream3.utils.UIHelper.getSpanCount
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import java.util.concurrent.CopyOnWriteArrayList
@@ -352,20 +351,14 @@ class LibraryFragment : BaseFragment<FragmentLibraryBinding>(
 
         val startLoading = Runnable {
             binding.apply {
-                gridview.numColumns = root.context.getSpanCount()
-                gridview.adapter =
-                    context?.let { LoadingPosterAdapter(it, 6 * 3) }
                 libraryLoadingOverlay.isVisible = true
-                libraryLoadingShimmer.startShimmer()
                 emptyListTextview.isVisible = false
             }
         }
 
         val stopLoading = Runnable {
             binding.apply {
-                gridview.adapter = null
                 libraryLoadingOverlay.isVisible = false
-                libraryLoadingShimmer.stopShimmer()
             }
         }
 

@@ -110,19 +110,43 @@
 
     </com.google.android.material.appbar.AppBarLayout>
 
-    <FrameLayout
+    <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:animateLayoutChanges="true"
         android:background="?attr/primaryBlackBackground"
+        android:orientation="vertical"
         app:layout_behavior="@string/appbar_scrolling_view_behavior">
+
+        <com.google.android.material.tabs.TabLayout
+            android:id="@+id/library_tab_layout"
+            style="@style/Theme.Widget.Tabs"
+            android:layout_width="match_parent"
+            android:layout_height="40dp"
+            android:background="?attr/primaryGrayBackground"
+            android:focusable="true"
+            android:paddingHorizontal="5dp"
+            android:visibility="gone"
+            app:tabGravity="center"
+            app:tabIndicator="@drawable/indicator_background"
+            app:tabIndicatorColor="?attr/white"
+            app:tabIndicatorGravity="center"
+            app:tabIndicatorHeight="30dp"
+            app:tabMode="scrollable"
+            app:tabRippleColor="?attr/textColor"
+            app:tabSelectedTextColor="?attr/primaryBlackBackground"
+            app:tabTextAppearance="@style/TabNoCaps"
+            app:tabTextColor="?attr/textColor" />
+
+        <FrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1">
 
         <androidx.viewpager2.widget.ViewPager2
             android:id="@+id/viewpager"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
             android:clipToPadding="false"
-            android:paddingBottom="40dp"
             tools:listitem="@layout/library_viewpager_page" />
 
         <LinearLayout
@@ -133,32 +157,15 @@
             android:visibility="gone"
             tools:visibility="visible">
 
-            <com.facebook.shimmer.ShimmerFrameLayout
-                android:id="@+id/library_loading_shimmer"
-                android:layout_width="match_parent"
-                android:layout_height="match_parent"
+            <ProgressBar
+                android:layout_width="48dp"
+                android:layout_height="48dp"
                 android:layout_gravity="center"
-                android:layout_margin="2dp"
-                app:shimmer_auto_start="true"
-                app:shimmer_base_alpha="0.2"
-                app:shimmer_duration="@integer/loading_time"
-                app:shimmer_highlight_alpha="0.3">
-
-                <GridView
-                    android:id="@+id/gridview"
-                    android:layout_width="match_parent"
-                    android:layout_height="match_parent"
-                    android:clipToPadding="false"
-                    android:gravity="center"
-                    android:horizontalSpacing="10dp"
-                    android:numColumns="3"
-                    android:paddingBottom="120dp"
-                    android:verticalSpacing="10dp"
-                    tools:listitem="@layout/loading_poster_dynamic" />
-            </com.facebook.shimmer.ShimmerFrameLayout>
+                android:indeterminateTint="?attr/colorPrimary" />
         </LinearLayout>
 
-    </FrameLayout>
+        </FrameLayout>
+    </LinearLayout>
 
     <FrameLayout
         android:layout_width="match_parent"
@@ -192,27 +199,5 @@
             app:icon="@drawable/ic_baseline_sort_24"
             tools:ignore="ContentDescription" />
     </FrameLayout>
-
-    <com.google.android.material.tabs.TabLayout
-        android:id="@+id/library_tab_layout"
-        style="@style/Theme.Widget.Tabs"
-        android:layout_width="match_parent"
-        android:layout_height="40dp"
-        android:layout_gravity="bottom"
-        android:background="?attr/primaryGrayBackground"
-        android:focusable="true"
-        android:paddingHorizontal="5dp"
-        app:layout_scrollFlags="noScroll"
-        android:visibility="gone"
-        app:tabGravity="center"
-        app:tabIndicator="@drawable/indicator_background"
-        app:tabIndicatorColor="?attr/white"
-        app:tabIndicatorGravity="center"
-        app:tabIndicatorHeight="30dp"
-        app:tabMode="scrollable"
-        app:tabRippleColor="?attr/textColor"
-        app:tabSelectedTextColor="?attr/primaryBlackBackground"
-        app:tabTextAppearance="@style/TabNoCaps"
-        app:tabTextColor="?attr/textColor" />
 
 </androidx.coordinatorlayout.widget.CoordinatorLayout>

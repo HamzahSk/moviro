@@ -458,10 +458,6 @@ class HomeViewModel : ViewModel() {
             repo?.name?.let { arrayOf(it) })
     }
 
-    fun queryTextChange(newText: String) {
-        // do nothing
-    }
-
     fun loadStoredData() {
         val list = EnumSet.noneOf(WatchType::class.java)
         DataStoreHelper.homeBookmarkedList.map { WatchType.fromInternalId(it) }.let {
