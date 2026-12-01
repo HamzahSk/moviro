@@ -6,7 +6,7 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:layout_marginTop="@dimen/navbar_height"
-    android:background="?attr/primaryGrayBackground"
+    android:background="?attr/primaryBlackBackground"
     tools:context=".ui.search.SearchFragment">
 
     <LinearLayout
@@ -19,7 +19,7 @@
         android:layout_height="wrap_content"
         android:orientation="vertical"
         android:paddingBottom="10dp"
-        android:background="?attr/primaryGrayBackground">
+        android:background="?attr/primaryBlackBackground">
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -29,10 +29,10 @@
 
             <ImageView
                 android:id="@+id/voice_search"
-                android:layout_width="25dp"
-                android:layout_height="25dp"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
                 android:layout_gravity="end|center_vertical"
-                android:layout_marginStart="10dp"
+                android:padding="12dp"
                 android:background="?selectableItemBackgroundBorderless"
                 android:contentDescription="@string/change_providers_img_des"
                 android:src="@drawable/ic_mic"
@@ -40,16 +40,16 @@
 
             <FrameLayout
                 android:layout_width="match_parent"
-                android:layout_height="40dp"
+                android:layout_height="@dimen/chill_control_height"
                 android:layout_margin="10dp"
                 android:background="@drawable/search_background"
                 android:visibility="visible">
 
                 <FrameLayout
                     android:layout_width="match_parent"
-                    android:layout_height="30dp"
+                    android:layout_height="match_parent"
                     android:layout_gravity="center_vertical"
-                    android:layout_marginEnd="30dp">
+                    android:layout_marginEnd="48dp">
 
                     <androidx.appcompat.widget.SearchView
                         android:id="@+id/main_search"
@@ -66,7 +66,7 @@
                         android:nextFocusRight="@id/search_filter"
                         android:nextFocusUp="@id/nav_rail_view"
                         android:nextFocusDown="@id/search_autofit_results"
-                        android:paddingStart="-10dp"
+                        android:paddingStart="0dp"
                         app:iconifiedByDefault="false"
                         app:queryBackground="@color/transparent"
                         app:queryHint="@string/search_hint"
@@ -87,20 +87,16 @@
                             android:progressTint="@color/white">
 
                         </androidx.core.widget.ContentLoadingProgressBar>
-                        <!--app:queryHint="@string/search_hint"
-                        android:background="@color/grayBackground" @color/itemBackground
-                                    app:searchHintIcon="@drawable/search_white"
-                                    -->
                     </androidx.appcompat.widget.SearchView>
                 </FrameLayout>
 
                 <ImageView
                     android:id="@+id/search_filter"
-                    android:layout_width="25dp"
-                    android:layout_height="25dp"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
                     android:layout_gravity="end|center_vertical"
 
-                    android:layout_margin="10dp"
+                    android:padding="12dp"
                     android:background="?selectableItemBackgroundBorderless"
                     android:contentDescription="@string/change_providers_img_des"
                     android:nextFocusLeft="@id/main_search"
@@ -150,6 +146,10 @@
 
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/search_history_recycler"
+        android:clipToPadding="false"
+        android:paddingStart="@dimen/chill_gutter"
+        android:paddingEnd="@dimen/chill_gutter"
+        android:paddingTop="8dp"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:background="?attr/primaryBlackBackground"
@@ -159,14 +159,12 @@
         android:visibility="visible"
         tools:listitem="@layout/search_history_item" />
     </LinearLayout>
-
-    <!-- Suggestions overlay - appears on top of content -->
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/search_suggestions_recycler"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="100dp"
-        android:background="?attr/primaryGrayBackground"
+        android:layout_marginTop="128dp"
+        android:background="?attr/primaryBlackBackground"
         android:elevation="8dp"
         android:visibility="gone"
         tools:listitem="@layout/search_suggestion_item" />

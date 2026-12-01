@@ -1,5 +1,6 @@
 package com.lagradost.cloudstream3.ui.home
 
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -12,6 +13,7 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -35,11 +37,15 @@ internal fun HomeSearchAction(
     FilledTonalIconButton(
         onClick = onClick,
         modifier = Modifier.size(48.dp),
+        colors = IconButtonDefaults.filledTonalIconButtonColors(
+            containerColor = MaterialTheme.colorScheme.surfaceContainer,
+            contentColor = MaterialTheme.colorScheme.onSurface,
+        ),
     ) {
         Icon(
             painter = painterResource(R.drawable.search_icon),
             contentDescription = stringResource(R.string.search),
-            tint = MaterialTheme.colorScheme.onSecondaryContainer,
+            tint = MaterialTheme.colorScheme.onSurface,
         )
     }
 }
@@ -50,11 +56,13 @@ internal fun HomeSourceSelector(
     selectedApiName: String?,
     onSourceSelected: (String) -> Unit,
     onManageSources: () -> Unit,
+    manageSourcesIcon: Int = R.drawable.ic_baseline_filter_list_24,
+    manageSourcesDescription: String = stringResource(R.string.home_source),
 ) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(vertical = 6.dp),
+            .padding(vertical = 2.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(
@@ -68,11 +76,12 @@ internal fun HomeSourceSelector(
         LazyRow(
             modifier = Modifier.weight(1f),
             contentPadding = PaddingValues(horizontal = 8.dp),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             items(options, key = HomeSourceOption::apiName) { option ->
                 FilterChip(
+                    shape = CircleShape,
                     selected = option.apiName == selectedApiName,
                     onClick = { onSourceSelected(option.apiName) },
                     label = {
@@ -83,8 +92,8 @@ internal fun HomeSourceSelector(
                         )
                     },
                     colors = FilterChipDefaults.filterChipColors(
-                        selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
-                        selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                        selectedContainerColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.22f),
+                        selectedLabelColor = MaterialTheme.colorScheme.onSurface,
                     ),
                 )
             }
@@ -93,10 +102,14 @@ internal fun HomeSourceSelector(
                 FilledTonalIconButton(
                     onClick = onManageSources,
                     modifier = Modifier.size(48.dp),
+                    colors = IconButtonDefaults.filledTonalIconButtonColors(
+                        containerColor = MaterialTheme.colorScheme.surfaceContainer,
+                        contentColor = MaterialTheme.colorScheme.onSurface,
+                    ),
                 ) {
                     Icon(
-                        painter = painterResource(R.drawable.ic_baseline_filter_list_24),
-                        contentDescription = stringResource(R.string.home_source),
+                        painter = painterResource(manageSourcesIcon),
+                        contentDescription = manageSourcesDescription,
                     )
                 }
             }

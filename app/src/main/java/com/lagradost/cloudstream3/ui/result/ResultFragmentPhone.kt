@@ -18,6 +18,8 @@ import android.widget.AbsListView
 import android.widget.ArrayAdapter
 import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.platform.ViewCompositionStrategy
 import androidx.core.view.isGone
 import androidx.core.view.isInvisible
 import androidx.core.view.isVisible
@@ -59,6 +61,8 @@ import com.lagradost.cloudstream3.ui.WatchType
 import com.lagradost.cloudstream3.ui.download.DOWNLOAD_ACTION_DOWNLOAD
 import com.lagradost.cloudstream3.ui.download.DOWNLOAD_ACTION_LONG_CLICK
 import com.lagradost.cloudstream3.ui.download.DownloadButtonSetup
+import com.lagradost.cloudstream3.ui.home.HomeSourceOption
+import com.lagradost.cloudstream3.ui.home.HomeSourceSelector
 import com.lagradost.cloudstream3.ui.player.CS3IPlayer
 import com.lagradost.cloudstream3.ui.player.CSPlayerEvent
 import com.lagradost.cloudstream3.ui.player.IPlayer
@@ -73,6 +77,7 @@ import com.lagradost.cloudstream3.ui.search.SearchHelper
 import com.lagradost.cloudstream3.ui.setRecycledViewPool
 import com.lagradost.cloudstream3.ui.settings.SettingsGeneral.Companion.pickDownloadPath
 import com.lagradost.cloudstream3.ui.settings.utils.getChooseFolderLauncher
+import com.lagradost.cloudstream3.utils.AppContextUtils.filterProviderByPreferredMedia
 import com.lagradost.cloudstream3.utils.AppContextUtils.getNameFull
 import com.lagradost.cloudstream3.utils.AppContextUtils.isCastApiAvailable
 import com.lagradost.cloudstream3.utils.AppContextUtils.loadCache
@@ -452,6 +457,34 @@ open class ResultFragmentPhone : BaseFragment<FragmentResultSwipeBinding>(
 
         // ===== setup =====
         val storedData = getStoredData() ?: return
+        // A provider needs to resolve this title before we can open its detail page.
+        // Keep the existing quick-search flow rather than guessing provider URLs.
+        val sourceState = mutableStateOf(storedData.apiName to storedData.name)
+        val sourceOptions = ctx.filterProviderByPreferredMedia(hasHomePageIsRequired = false)
+            .map { HomeSourceOption(it.name, it.name) }
+            .distinctBy { it.apiName }
+        resultBinding?.resultSourceControls?.apply {
+            setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
+            setContent {
+                com.lagradost.cloudstream4.compose.CloudStreamThemeAppSettings {
+                    val (apiName, title) = sourceState.value
+                    val options = listOf(HomeSourceOption(apiName, apiName)) +
+                        sourceOptions.filter { it.apiName != apiName }
+                    HomeSourceSelector(
+                        options = options,
+                        selectedApiName = apiName,
+                        onSourceSelected = { source ->
+                            if (source != apiName && title.isNotBlank()) {
+                                QuickSearchFragment.pushSearch(activity, title, arrayOf(source))
+                            }
+                        },
+                        onManageSources = { QuickSearchFragment.pushSearch(activity, title) },
+                        manageSourcesIcon = R.drawable.search_icon,
+                        manageSourcesDescription = ctx.getString(R.string.result_search_tooltip),
+                    )
+                }
+            }
+        }
         activity?.window?.decorView?.clearFocus()
         activity?.loadCache()
         context?.updateHasTrailers()
@@ -938,6 +971,7 @@ open class ResultFragmentPhone : BaseFragment<FragmentResultSwipeBinding>(
                     resultInfo.setText(d.metaText)
                     resultNoEpisodes.setText(d.noEpisodesFoundText)
                     resultTitle.setText(d.titleText)
+                    sourceState.value = d.apiName.asString(ctx) to d.title
                     resultMetaSite.setText(d.apiName)
                     resultMetaType.setText(d.typeText)
                     resultMetaYear.setText(d.yearText)
@@ -986,7 +1020,7 @@ open class ResultFragmentPhone : BaseFragment<FragmentResultSwipeBinding>(
                         }
                     }
 
-                    populateChips(resultTag, d.tags)
+                    populateChips(resultTag, d.tags, style = R.style.ChillFilterChip)
 
                     resultComingSoon.isVisible = d.comingSoon
                     resultDataHolder.isGone = d.comingSoon

@@ -634,7 +634,8 @@ class HomeParentItemAdapterPreview(
         }
 
         private fun updatePreview(preview: Resource<Pair<Boolean, List<LoadResponse>>>) {
-            if (preview is Resource.Success) {
+            // Phone search now lives outside the banner and owns its status-bar inset.
+            if (preview is Resource.Success || searchAction != null) {
                 homeNonePadding.apply {
                     val params = layoutParams
                     params.height = 0

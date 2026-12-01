@@ -1,24 +1,28 @@
 Codex recovery result: success
-Attempts used: 2/5
-Resume turns: 1
-Session ID: 01a22cf4-920c-7c51-9b1e-f9530ff3ce6e
+Attempts used: 1/5
+Resume turns: 0
+Session ID: 01a22eee-c904-7ee3-99c3-2f01cd015a61
 Last status: completed
 
 Final Codex response:
-Perubahan UI/UX chill vibes sudah diterapkan:
+Perubahan UI sudah diterapkan mengikuti oil-ui, AGENTS.md, AI-POLICY.md, dan COMPOSE.md.
 
-- Tema terang: green tea lembut.
-- Tema gelap: aksen biru dengan permukaan kebiruan.
-- Pengaturan “Warna primer” dihapus dari Compose dan XML.
-- Opsi “Prioritas sumber” dihapus dari Settings player, sementara mesin internal pemutar tetap dipertahankan agar kompatibilitas tidak rusak.
-- Header Library dibuat responsif agar tidak melebar.
-- Tab, sorting, pemilih library, dan provider hanya tampil saat datanya memang tersedia.
-- Kode warna primer lama yang tidak dipakai dihapus.
+- **Home:** header ringkas dengan Search yang tetap terlihat saat banner gagal dimuat; banner lebih pendek dan bottom navigation dirapatkan menjadi 64dp. Item Search di bottom nav memang sudah tersembunyi.
+- **Search:** input lebih lembut, filter pill horizontal, riwayat lebih rapi, target sentuh tombol hapus 48dp, dan aksi “Hapus riwayat” lebih ringan.
+- **Library:** tab status tetap di atas area konten dan dapat digeser horizontal; poster serta floating action diperhalus.
+- **Detail:** source selector horizontal tepat di bawah banner, genre pill, sinopsis lebih lega, CTA dan kontrol episode diperhalus. Pill provider membuka pencarian judul pada provider pilihan; pengguna tetap memilih hasil yang cocok.
+- **Kebersihan UI:** menghapus resource genre lama yang tidak dipakai, markup mati, dekorasi tersembunyi, dan wrapper sinopsis redundan. Layout judul episode/download disederhanakan.
 
-Validasi berhasil:
+Kode fitur download, playback/extractor, bookmark/status, history, dan casting dipertahankan. Tidak ada perubahan package, application ID, versi, dependency, atau `commonMain`.
 
-- `:app:compilePrereleaseDebugKotlin`
-- `:app:lintPrereleaseDebug`
-- `:app:testPrereleaseDebugUnitTest`
+Validasi yang dijalankan:
 
-Task `:shared:compileDebugKotlinAndroid` tidak tersedia; modul shared tetap berhasil dikompilasi sebagai dependency aplikasi. Visual runtime belum diuji melalui emulator/screenshot.
+```bash
+bash ./gradlew :app:testPrereleaseDebugUnitTest :library:jvmTest --no-daemon
+bash ./gradlew :app:lintPrereleaseDebug :app:testPrereleaseDebugUnitTest --no-daemon
+git diff --check
+```
+
+Hasil akhir **BUILD SUCCESSFUL**: 12 test aplikasi dan 543 test library lulus. Lint selesai dengan **0 error dan 615 warning**. Error kompatibilitas API 23 yang sempat ditemukan sudah diperbaiki.
+
+**Batas verifikasi:** tampilan aktual, alur remote Android TV, dan review visual independen belum dilakukan karena tidak tersedia emulator/perangkat terhubung. Ukuran APK dan performa rendering juga belum diukur.
