@@ -6,9 +6,8 @@ Fokus perbaikan halaman Detail (ponsel):
    - Pastikan ketika membuka halaman Detail atau memilih episode/sumber, player di bagian atas siap/memuat stream atau fallback yang aman tanpa crash jika stream belum tersedia.
 2. Bagian tengah — Info & Aksi:
    - Di bawah area Player, tampilkan Info item (judul, rating/tahun/metadata, sinopsis ringkas, pemilih sumber/episode jika relevan, serta tombol aksi seperti watchlist/bookmark, share, unduh) dengan tata letak yang rapi dan proporsional.
-3. Bagian bawah — Suggestion Film:
-   - Di bawah bagian Info, tampilkan daftar Suggestion film / rekomendasi terkait yang dapat digulir dan diklik untuk membuka halaman Detail item rekomendasi tersebut.
-4. Periksa fragment/activity/layout yang benar:
+
+3. Periksa fragment/activity/layout yang benar:
    - Telusuri seluruh implementasi halaman Detail (ResultFragment / detail layout XML atau Compose) agar perubahan benar-benar diterapkan pada screen Detail yang aktif dipakai di aplikasi.
 
 Aturan & Validasi (AGENTS.md):
