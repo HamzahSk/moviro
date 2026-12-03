@@ -153,8 +153,23 @@ class ResultTrailerPlayer : ResultFragmentPhone() {
         }
     }
 
-    override fun showMirrorsDialogue() {}
+    override fun showMirrorsDialogue() = super.showMirrorsDialogue()
     override fun showTracksDialogue() {}
+
+    override fun onInlinePlaybackStarted() {
+        introVisible = false
+        playerBinding?.playerIntroPlay?.isGone = true
+        isShowing = true
+        updateUIVisibility()
+        showControls()
+        fixPlayerSize()
+    }
+
+    override fun onInlinePlaybackUnavailable() {
+        super.onInlinePlaybackUnavailable()
+        introVisible = true
+        uiReset()
+    }
 
     override fun openOnlineSubPicker(
         context: Context,
@@ -223,6 +238,8 @@ class ResultTrailerPlayer : ResultFragmentPhone() {
             playerTopHolder.isVisible = controlsVisible
             playerVideoHolder.isVisible = controlsVisible
             shadowOverlay.isVisible = controlsVisible
+            playerSourcesBtt.isVisible =
+                controlsVisible && (activeInlinePlayback?.links?.links?.size ?: 0) > 1
             playerPausePlayHolderHolder.isVisible =
                 controlsVisible && playerHostView?.currentPlayerStatus != CSPlayerLoading.IsBuffering
         }

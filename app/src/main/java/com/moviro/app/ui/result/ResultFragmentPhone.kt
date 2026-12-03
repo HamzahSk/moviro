@@ -42,6 +42,7 @@ import com.moviro.app.MainActivity.Companion.afterPluginsLoadedEvent
 import com.moviro.app.R
 import com.lagradost.cloudstream3.Score
 import com.lagradost.cloudstream3.SearchResponse
+import com.lagradost.cloudstream3.TvType
 import com.lagradost.cloudstream3.base64Encode
 import com.moviro.app.databinding.FragmentResultBinding
 import com.moviro.app.databinding.FragmentResultSwipeBinding
@@ -109,6 +110,7 @@ import com.moviro.app.utils.getImageFromDrawable
 import com.moviro.app.utils.setText
 import com.moviro.app.utils.setTextHtml
 import com.moviro.app.utils.txt
+import com.lagradost.cloudstream3.utils.Qualities
 import java.net.URLEncoder
 import java.util.concurrent.ConcurrentLinkedDeque
 import kotlin.math.roundToInt
@@ -202,6 +204,11 @@ open class ResultFragmentPhone : BaseFragment<FragmentResultSwipeBinding>(
     protected open var lockRotation: Boolean = true
     protected var playerBinding: TrailerCustomLayoutBinding? = null
     protected var isShowing: Boolean = false
+    protected var activeInlinePlayback: EmbeddedPlayerResult? = null
+        private set
+    protected var activeInlineSourceIndex: Int = 0
+        private set
+    private var defaultInlineEpisode: ResultEpisode? = null
 
     protected var playerHostView: PlayerView? = null
 
@@ -212,7 +219,6 @@ open class ResultFragmentPhone : BaseFragment<FragmentResultSwipeBinding>(
         updateUIVisibility()
     }
 
-    open fun showMirrorsDialogue() {}
     open fun showTracksDialogue() {}
     open fun openOnlineSubPicker(
         context: android.content.Context,
@@ -235,12 +241,106 @@ open class ResultFragmentPhone : BaseFragment<FragmentResultSwipeBinding>(
     var currentTrailerIndex = 0
 
     override fun nextMirror() {
+        if (activeInlinePlayback != null) {
+            if (hasNextMirror()) {
+                startInlinePlayback(activeInlineSourceIndex + 1, sameEpisode = true)
+            } else {
+                onInlinePlaybackUnavailable()
+            }
+            return
+        }
         currentTrailerIndex++
         loadTrailer()
     }
 
     override fun hasNextMirror(): Boolean {
-        return currentTrailerIndex + 1 < currentTrailers.size
+        val inlineLinks = activeInlinePlayback?.links?.links
+        return if (inlineLinks != null) {
+            activeInlineSourceIndex < inlineLinks.lastIndex
+        } else currentTrailerIndex + 1 < currentTrailers.size
+    }
+
+    open fun showMirrorsDialogue() {
+        val playback = activeInlinePlayback ?: return
+        if (playback.links.links.size < 2) return
+
+        val labels = playback.links.links.map {
+            "${it.name} ${Qualities.getStringByInt(it.quality)}"
+        }
+        val ctx = context ?: return
+        activity?.showDialog(
+            labels,
+            activeInlineSourceIndex,
+            ctx.getString(R.string.video_source),
+            false,
+            {}
+        ) { index ->
+            startInlinePlayback(index, sameEpisode = true)
+        }
+    }
+
+    protected open fun onInlinePlaybackStarted() {}
+
+    protected open fun onInlinePlaybackUnavailable() {
+        resultBinding?.resultPosterBackgroundHolder?.isVisible = true
+    }
+
+    private fun startInlinePlayback(sourceIndex: Int, sameEpisode: Boolean) {
+        val playback = activeInlinePlayback ?: return
+        val link = playback.links.links.getOrNull(sourceIndex) ?: return
+        val ctx = context ?: return
+        val startPosition = if (sameEpisode) {
+            player.getPosition() ?: playback.episode.getRealPosition()
+        } else playback.episode.getRealPosition()
+
+        activeInlineSourceIndex = sourceIndex
+        try {
+            playerBinding?.playerVideoTitle?.text =
+                playback.episode.name ?: playback.episode.headerName
+            resultBinding?.resultPosterBackgroundHolder?.isVisible = false
+            onInlinePlaybackStarted()
+            player.loadPlayer(
+                ctx,
+                sameEpisode,
+                link,
+                null,
+                startPosition = startPosition,
+                subtitles = playback.links.subs.toSet(),
+                subtitle = player.getCurrentPreferredSubtitle(),
+                autoPlay = true,
+                preview = true
+            )
+        } catch (error: Exception) {
+            logError(error)
+            onInlinePlaybackUnavailable()
+            showToast(R.string.source_error)
+        }
+    }
+
+    private fun requestInlinePlayback(episode: ResultEpisode?) {
+        if (episode == null) {
+            showToast(R.string.source_error)
+            return
+        }
+        defaultInlineEpisode = episode
+        updateTopPlayButton()
+        player.onPause()
+        resultBinding?.resultPosterBackgroundHolder?.isVisible = true
+        viewModel.loadEmbeddedPlayer(episode)
+    }
+
+    private fun updateTopPlayButton() {
+        resultBinding?.resultTopPlayButton?.apply {
+            val episode = defaultInlineEpisode
+            isEnabled = episode != null
+            setText(
+                if (episode?.tvType == TvType.Movie || episode?.tvType == TvType.AnimeMovie) {
+                    R.string.play_movie_button
+                } else {
+                    R.string.play_episode_toast
+                }
+            )
+        }
     }
 
     override fun playerError(exception: Throwable) {
@@ -329,6 +429,7 @@ open class ResultFragmentPhone : BaseFragment<FragmentResultSwipeBinding>(
     }
 
     private fun setTrailers(trailers: List<Pair<ExtractorLink, String>>?) {
+        if (activeInlinePlayback != null) return
         context?.updateHasTrailers()
         if (!LoadResponse.isTrailersEnabled) return
         currentTrailers = trailers?.sortedBy { -it.first.quality } ?: emptyList()
@@ -454,6 +555,9 @@ open class ResultFragmentPhone : BaseFragment<FragmentResultSwipeBinding>(
             TrailerCustomLayoutBinding.bind(it)
         }
         playerHostView?.initialize()
+        binding.fragmentResult.resultTopPlayButton.setOnClickListener {
+            requestInlinePlayback(defaultInlineEpisode)
+        }
 
         // ===== setup =====
         val storedData = getStoredData() ?: return
@@ -571,6 +675,7 @@ open class ResultFragmentPhone : BaseFragment<FragmentResultSwipeBinding>(
                                 requirePathForActions(listOf(episodeClick.action to episodeClick.data))
                             }
 
+                            ACTION_CLICK_DEFAULT -> requestInlinePlayback(episodeClick.data)
                             else -> viewModel.handleAction(episodeClick)
                         }
                     },
@@ -726,6 +831,7 @@ open class ResultFragmentPhone : BaseFragment<FragmentResultSwipeBinding>(
         }
 
         playerBinding?.apply {
+            playerSourcesBtt.setOnClickListener { showMirrorsDialogue() }
             playerOpenSource.setOnClickListener {
                 currentTrailers.getOrNull(currentTrailerIndex)?.let { (_, ogTrailerLink) ->
                     context?.openBrowser(ogTrailerLink)
@@ -766,6 +872,8 @@ open class ResultFragmentPhone : BaseFragment<FragmentResultSwipeBinding>(
                     resultResumeProgressHolder.isVisible = false
                     return@observeNullable
                 }
+                defaultInlineEpisode = resume.result
+                updateTopPlayButton()
                 resultResumeParent.isVisible = true
                 resume.progress?.let { progress ->
                     resultNextSeriesButton.isVisible = false
@@ -805,10 +913,10 @@ open class ResultFragmentPhone : BaseFragment<FragmentResultSwipeBinding>(
                 }
 
                 resultResumeSeriesButton.setOnClickListener {
-                    resumeAction(storedData, resume)
+                    resumeAction(resume)
                 }
                 resultNextSeriesButton.setOnClickListener {
-                    resumeAction(storedData, resume)
+                    resumeAction(resume)
                 }
             }
         }
@@ -849,6 +957,13 @@ open class ResultFragmentPhone : BaseFragment<FragmentResultSwipeBinding>(
 
                 if (episodes is Resource.Success) {
                     (resultEpisodes.adapter as? EpisodeAdapter)?.submitList(episodes.value)
+                    if (defaultInlineEpisode == null || episodes.value.none {
+                            it.id == defaultInlineEpisode?.id
+                        }
+                    ) {
+                        defaultInlineEpisode = episodes.value.firstOrNull()
+                        updateTopPlayButton()
+                    }
 
                     // Show quality dialog with all sources
                     resultBatchDownloadButton.setOnLongClickListener {
@@ -907,11 +1022,11 @@ open class ResultFragmentPhone : BaseFragment<FragmentResultSwipeBinding>(
                     data is Resource.Success && viewModel.currentRepo?.api?.hasDownloadSupport == true
 
                 (data as? Resource.Success)?.value?.let { (text, ep) ->
+                    defaultInlineEpisode = ep
+                    updateTopPlayButton()
                     resultPlayMovie.setText(text)
                     resultPlayMovie.setOnClickListener {
-                        viewModel.handleAction(
-                            EpisodeClickEvent(ACTION_CLICK_DEFAULT, ep)
-                        )
+                        requestInlinePlayback(ep)
                     }
                     resultPlayMovie.setOnLongClickListener {
                         viewModel.handleAction(
@@ -958,6 +1073,20 @@ open class ResultFragmentPhone : BaseFragment<FragmentResultSwipeBinding>(
                     }
                 }
             }
+        }
+
+        observeNullable(viewModel.embeddedPlayerResult) { playback ->
+            if (playback == null) return@observeNullable
+            viewModel.consumeEmbeddedPlayerResult()
+            if (playback.links.links.isEmpty()) {
+                activeInlinePlayback = null
+                onInlinePlaybackUnavailable()
+                showToast(R.string.source_error)
+                return@observeNullable
+            }
+            activeInlinePlayback = playback
+            activeInlineSourceIndex = 0
+            startInlinePlayback(0, sameEpisode = false)
         }
 
         observe(viewModel.page) { data ->
@@ -1462,16 +1591,8 @@ open class ResultFragmentPhone : BaseFragment<FragmentResultSwipeBinding>(
         }
     }
 
-    private fun resumeAction(
-        storedData: ResultFragment.StoredData,
-        resume: ResumeWatchingStatus
-    ) {
-        viewModel.handleAction(
-            EpisodeClickEvent(
-                storedData.playerAction, //?: ACTION_PLAY_EPISODE_IN_PLAYER,
-                resume.result
-            )
-        )
+    private fun resumeAction(resume: ResumeWatchingStatus) {
+        requestInlinePlayback(resume.result)
     }
 
     override fun onPause() {

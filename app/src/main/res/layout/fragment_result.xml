@@ -131,6 +131,7 @@
                 android:layout_height="match_parent"
                 android:background="?attr/primaryBlackBackground"
                 android:orientation="vertical">
+                <!-- Embedded player; poster artwork remains the safe idle/loading fallback. -->
                 <FrameLayout
                     android:id="@+id/result_top_holder"
                     android:layout_width="match_parent"
@@ -178,9 +179,21 @@
                             android:scaleType="fitStart"
                             android:contentDescription="@null" />
 
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/result_top_play_button"
+                            style="@style/WhiteButton"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_gravity="center"
+                            android:nextFocusDown="@id/result_description"
+                            android:text="@string/play_episode_toast"
+                            app:icon="@drawable/ic_baseline_play_arrow_24"
+                            tools:visibility="visible" />
+
                     </FrameLayout>
                 </FrameLayout>
 
+                <!-- Item information and actions sit directly below the player. -->
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
@@ -736,6 +749,7 @@
 
                 </LinearLayout>
 
+                <!-- Suggestions are the final section of the Detail page. -->
                 <include
                     android:id="@+id/result_recommendations"
                     layout="@layout/result_recommendations" />

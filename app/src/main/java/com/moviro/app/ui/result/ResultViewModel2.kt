@@ -401,6 +401,11 @@ data class LinkLoadingResult(
     val syncData: HashMap<String, String>
 )
 
+data class EmbeddedPlayerResult(
+    val episode: ResultEpisode,
+    val links: LinkLoadingResult,
+)
+
 sealed class SelectPopup {
     data class SelectText(
         val text: UiText,
@@ -560,6 +565,9 @@ class ResultViewModel2 : ViewModel() {
 
     private val _loadedLinks: MutableLiveData<LinkProgress?> = MutableLiveData(null)
     val loadedLinks: LiveData<LinkProgress?> = _loadedLinks
+
+    private val _embeddedPlayerResult = MutableLiveData<EmbeddedPlayerResult?>(null)
+    val embeddedPlayerResult: LiveData<EmbeddedPlayerResult?> = _embeddedPlayerResult
 
     private val _resumeWatching: MutableLiveData<ResumeWatchingStatus?> =
         MutableLiveData(null)
@@ -1318,6 +1326,17 @@ class ResultViewModel2 : ViewModel() {
         viewModelScope.launchSafe {
             handleEpisodeClickEvent(click)
         }
+
+    fun loadEmbeddedPlayer(episode: ResultEpisode) {
+        _embeddedPlayerResult.value = null
+        loadLinks(episode, isVisible = true, sourceTypes = LOADTYPE_INAPP) { links ->
+            _embeddedPlayerResult.postValue(EmbeddedPlayerResult(episode, links))
+        }
+    }
+
+    fun consumeEmbeddedPlayerResult() {
+        _embeddedPlayerResult.value = null
+    }
 
     fun releaseEpisodeSynopsis() {
         _episodeSynopsis.postValue(null)

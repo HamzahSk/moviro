@@ -1,12 +1,25 @@
 Codex recovery result: success
 Attempts used: 1/5
 Resume turns: 0
-Session ID: 01a23021-2725-74e0-ad9e-9ebc31cd203e
+Session ID: 01a23933-f165-7302-bc71-51bd78b53384
 Last status: completed
 
 Final Codex response:
-UI Beranda, Pencarian, dan Detail sudah diperbarui. Tombol hero Putar, watchlist (+), dan Info dihapus; menekan hero membuka Detail. Tombol mic di Pencarian diganti Back yang menyembunyikan keyboard dan menangani navigasi mundur, termasuk saat saran aktif. Di Detail ponsel, rekomendasi kini muncul setelah info dan aksi dalam alur gulir, dengan filter sumber serta tautan ke Detail rekomendasi tetap berfungsi. Dukungan Back dan fokus pencarian juga diterapkan pada layout TV.
+Halaman Detail ponsel kini memakai player tertanam di bagian atas. Poster hanya menjadi fallback idle/loading; tombol Play dan pemilihan episode akan mencari link lalu memutarnya di player tersebut. Jika sumber kosong atau gagal, fallback tetap tersedia tanpa menghentikan halaman.
 
-Validasi berhasil: `:library:jvmTest` (543 tes), `:app:testStableDebugUnitTest` (29 tes), serta `:app:assembleStableRelease` dan `:app:assemblePrereleaseRelease`. `git diff --check` dan pemeriksaan XML juga lolos. Saya tidak menjalankan pemeriksaan ABI sesuai instruksi; tidak ada perangkat atau emulator terhubung untuk pemeriksaan visual dan D-pad.
+Susunannya adalah **Player → Info & Aksi → Saran Film**. Informasi, episode, bookmark/watchlist, share, dan unduhan tetap berada di bagian Info. Kontrol player yang ada digunakan untuk play/pause, seek/durasi, fullscreen/orientasi, serta pemilihan mirror jika tersedia. Layar TV tidak diubah.
 
-Saya belum dapat memeriksa hasil lewat screenshot aktual. Perubahan Detail vertikal diterapkan pada layout ponsel; layout Detail TV yang terpisah tidak diubah. Tangkapan layar referensi juga tidak tersedia dalam percakapan ini.
+File yang diubah:
+
+- [fragment_result.xml](/home/runner/work/moviro/moviro/app/src/main/res/layout/fragment_result.xml:134) — player dan fallback interaktif di atas, Info di tengah, saran film di bawah.
+- [ResultFragmentPhone.kt](/home/runner/work/moviro/moviro/app/src/main/java/com/moviro/app/ui/result/ResultFragmentPhone.kt:243) — pemuatan link, pemutaran episode/film/lanjutkan tontonan, pemilihan sumber, dan fallback aman.
+- [ResultViewModel2.kt](/home/runner/work/moviro/moviro/app/src/main/java/com/moviro/app/ui/result/ResultViewModel2.kt:1330) — resolver link untuk pemutar tertanam.
+- [ResultTrailerPlayer.kt](/home/runner/work/moviro/moviro/app/src/main/java/com/moviro/app/ui/result/ResultTrailerPlayer.kt:159) — kontrol player tertanam dan pemilihan mirror.
+
+Validasi berhasil:
+
+- `bash ./gradlew :app:compileStableDebugKotlin`
+- `bash ./gradlew :library:jvmTest :app:testStableDebugUnitTest :app:assembleStableRelease :app:assemblePrereleaseRelease`
+- `git diff --check`
+
+`skills-lock.json` dan `.agents/` sudah berstatus berubah sebelum pekerjaan ini; saya membiarkannya tanpa perubahan.
