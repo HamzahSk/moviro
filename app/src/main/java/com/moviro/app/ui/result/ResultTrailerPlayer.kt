@@ -15,9 +15,7 @@ import com.moviro.app.CommonActivity.screenWidth
 import com.lagradost.cloudstream3.LoadResponse
 import com.moviro.app.R
 import com.moviro.app.databinding.FragmentResultSwipeBinding
-import com.moviro.app.ui.player.CSPlayerEvent
 import com.moviro.app.ui.player.CSPlayerLoading
-import com.moviro.app.ui.player.PlayerEventSource
 import com.moviro.app.ui.player.SubtitleData
 import com.moviro.app.utils.BackPressedCallbackHelper.attachBackPressedCallback
 import com.moviro.app.utils.BackPressedCallbackHelper.detachBackPressedCallback
@@ -73,7 +71,7 @@ class ResultTrailerPlayer : ResultFragmentPhone() {
     override fun nextEpisode() {}
     override fun prevEpisode() {}
     override fun playerPositionChanged(position: Long, duration: Long) {}
-    override fun nextMirror() {}
+    override fun nextMirror() = super.nextMirror()
 
     override fun onConfigurationChanged(newConfig: Configuration) {
         super.onConfigurationChanged(newConfig)
@@ -117,6 +115,16 @@ class ResultTrailerPlayer : ResultFragmentPhone() {
                 )
             }
 
+            resultBinding?.resultTopHolder?.let { holder ->
+                val params = holder.layoutParams
+                params.height = if (isFullScreenPlayer) {
+                    ViewGroup.LayoutParams.MATCH_PARENT
+                } else {
+                    to
+                }
+                holder.layoutParams = params
+            }
+
             playerBinding?.playerIntroPlay?.apply {
                 layoutParams = FrameLayout.LayoutParams(
                     FrameLayout.LayoutParams.MATCH_PARENT,
@@ -157,6 +165,7 @@ class ResultTrailerPlayer : ResultFragmentPhone() {
     override fun showTracksDialogue() {}
 
     override fun onInlinePlaybackStarted() {
+        super.onInlinePlaybackStarted()
         introVisible = false
         playerBinding?.playerIntroPlay?.isGone = true
         isShowing = true
@@ -181,6 +190,17 @@ class ResultTrailerPlayer : ResultFragmentPhone() {
     override fun embeddedSubtitlesFetched(subtitles: List<SubtitleData>) {}
     override fun onTracksInfoChanged() {}
     override fun exitedPipMode() {}
+
+    override fun playerStatusChanged() {
+        super.playerStatusChanged()
+        if (introVisible) {
+            playerBinding?.playerPausePlayHolderHolder?.isVisible = false
+        }
+    }
+
+    override fun openInlinePlayerFullscreen() {
+        updateFullscreen(true)
+    }
 
     override fun onSeekPreviewText(text: String?) {
         playerBinding?.playerTimeText?.apply {
@@ -264,11 +284,7 @@ class ResultTrailerPlayer : ResultFragmentPhone() {
         uiReset()
 
         playerBinding?.playerIntroPlay?.setOnClickListener {
-            playerBinding?.playerIntroPlay?.isGone = true
-            introVisible = false
-            player.handleEvent(CSPlayerEvent.Play, PlayerEventSource.UI)
-            fixPlayerSize()
-            showControls()
+            requestDefaultInlinePlayback()
         }
     }
 }

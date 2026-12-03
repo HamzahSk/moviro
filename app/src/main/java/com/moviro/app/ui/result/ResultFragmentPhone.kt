@@ -66,6 +66,7 @@ import com.moviro.app.ui.home.HomeSourceOption
 import com.moviro.app.ui.home.HomeSourceSelector
 import com.moviro.app.ui.player.CS3IPlayer
 import com.moviro.app.ui.player.CSPlayerEvent
+import com.moviro.app.ui.player.CSPlayerLoading
 import com.moviro.app.ui.player.IPlayer
 import com.moviro.app.ui.player.PlayerView
 import com.moviro.app.ui.player.source_priority.QualityProfileDialog
@@ -209,6 +210,10 @@ open class ResultFragmentPhone : BaseFragment<FragmentResultSwipeBinding>(
     protected var activeInlineSourceIndex: Int = 0
         private set
     private var defaultInlineEpisode: ResultEpisode? = null
+    /** Episode currently waiting for the first playable link. */
+    private var inlineLoadingEpisode: ResultEpisode? = null
+    /** Remains set while extraction is still discovering mirrors after a player error. */
+    private var inlinePlaybackFailed = false
 
     protected var playerHostView: PlayerView? = null
 
@@ -279,10 +284,36 @@ open class ResultFragmentPhone : BaseFragment<FragmentResultSwipeBinding>(
         }
     }
 
-    protected open fun onInlinePlaybackStarted() {}
+    protected open fun onInlinePlaybackStarted() {
+        resultBinding?.resultTopPlayButton?.isGone = true
+        resultBinding?.resultPlayerError?.isGone = true
+    }
 
     protected open fun onInlinePlaybackUnavailable() {
         resultBinding?.resultPosterBackgroundHolder?.isVisible = true
+        resultBinding?.resultPlayerLoading?.isGone = true
+        if (activeInlinePlayback != null || inlineLoadingEpisode != null) {
+            resultBinding?.resultPlayerError?.isVisible = true
+            resultBinding?.resultPlayerErrorText?.setText(R.string.source_error)
+            resultBinding?.resultTopPlayButton?.isGone = true
+        }
+    }
+
+    /** Hook used by the trailer-player variant to enter fullscreen from the inline error UI. */
+    protected open fun openInlinePlayerFullscreen() = Unit
+
+    override fun playerStatusChanged() {
+        when (playerHostView?.currentPlayerStatus) {
+            CSPlayerLoading.IsBuffering -> resultBinding?.resultPlayerLoading?.isVisible = true
+            CSPlayerLoading.IsPlaying,
+            CSPlayerLoading.IsPaused,
+            CSPlayerLoading.IsEnded -> {
+                resultBinding?.resultPlayerLoading?.isGone = true
+                resultBinding?.resultPlayerError?.isGone = true
+            }
+
+            null -> Unit
+        }
     }
 
     private fun startInlinePlayback(sourceIndex: Int, sameEpisode: Boolean) {
@@ -295,6 +326,11 @@ open class ResultFragmentPhone : BaseFragment<FragmentResultSwipeBinding>(
 
         activeInlineSourceIndex = sourceIndex
         try {
+            resultBinding?.apply {
+                resultPlayerLoading.isVisible = true
+                resultPlayerError.isGone = true
+                resultTopPlayButton.isGone = true
+            }
             playerBinding?.playerVideoTitle?.text =
                 playback.episode.name ?: playback.episode.headerName
             resultBinding?.resultPosterBackgroundHolder?.isVisible = false
@@ -310,6 +346,9 @@ open class ResultFragmentPhone : BaseFragment<FragmentResultSwipeBinding>(
                 autoPlay = true,
                 preview = true
             )
+            // loadPlayer prepares ExoPlayer, but an inline play request must also resume a
+            // player that was previously paused or configured to start paused.
+            player.handleEvent(CSPlayerEvent.Play)
         } catch (error: Exception) {
             logError(error)
             onInlinePlaybackUnavailable()
@@ -317,16 +356,41 @@ open class ResultFragmentPhone : BaseFragment<FragmentResultSwipeBinding>(
         }
     }
 
-    private fun requestInlinePlayback(episode: ResultEpisode?) {
+    protected fun requestInlinePlayback(episode: ResultEpisode?) {
         if (episode == null) {
             showToast(R.string.source_error)
             return
         }
         defaultInlineEpisode = episode
+        inlineLoadingEpisode = episode
+        activeInlinePlayback = null
+        activeInlineSourceIndex = 0
+        inlinePlaybackFailed = false
         updateTopPlayButton()
         player.onPause()
-        resultBinding?.resultPosterBackgroundHolder?.isVisible = true
+        resultBinding?.apply {
+            resultPosterBackgroundHolder.isVisible = true
+            resultPlayerLoading.isVisible = true
+            resultPlayerError.isGone = true
+            resultTopPlayButton.isGone = true
+        }
         viewModel.loadEmbeddedPlayer(episode)
+    }
+
+    protected fun requestDefaultInlinePlayback() {
+        requestInlinePlayback(defaultInlineEpisode)
+    }
+
+    private fun updateIdlePlayerSize() {
+        resultBinding?.resultTopHolder?.post {
+            val width = resultBinding?.resultTopHolder?.width ?: 0
+            if (width > 0) {
+                resultBinding?.resultTopHolder?.layoutParams?.let { params ->
+                    params.height = width * 9 / 16
+                    resultBinding?.resultTopHolder?.layoutParams = params
+                }
+            }
+        }
     }
 
     private fun updateTopPlayButton() {
@@ -344,6 +408,24 @@ open class ResultFragmentPhone : BaseFragment<FragmentResultSwipeBinding>(
     }
 
     override fun playerError(exception: Throwable) {
+        // Inline playback must stay on the detail page so the user can retry or switch mirror.
+        if (activeInlinePlayback != null || inlineLoadingEpisode != null) {
+            inlinePlaybackFailed = true
+            if (hasNextMirror()) {
+                inlinePlaybackFailed = false
+                startInlinePlayback(activeInlineSourceIndex + 1, sameEpisode = true)
+            } else if (activeInlinePlayback?.isComplete == true) {
+                onInlinePlaybackUnavailable()
+            } else {
+                resultBinding?.apply {
+                    resultPosterBackgroundHolder.isVisible = true
+                    resultPlayerLoading.isVisible = true
+                    resultPlayerError.isGone = true
+                    resultPlayerLoadingText.setText(R.string.player_trying_other_servers)
+                }
+            }
+            return
+        }
         if (player.getIsPlaying()) { // because we don't want random toasts in player
             playerHostView?.playerError(exception)
         } else {
@@ -555,8 +637,17 @@ open class ResultFragmentPhone : BaseFragment<FragmentResultSwipeBinding>(
             TrailerCustomLayoutBinding.bind(it)
         }
         playerHostView?.initialize()
+        // Keep the idle player proportional before ExoPlayer reports its first video size.
+        updateIdlePlayerSize()
         binding.fragmentResult.resultTopPlayButton.setOnClickListener {
             requestInlinePlayback(defaultInlineEpisode)
+        }
+
+        resultBinding?.apply {
+            resultPlayerRetry.setOnClickListener {
+                requestInlinePlayback(activeInlinePlayback?.episode ?: inlineLoadingEpisode ?: defaultInlineEpisode)
+            }
+            resultPlayerFullscreen.setOnClickListener { openInlinePlayerFullscreen() }
         }
 
         // ===== setup =====
@@ -1018,6 +1109,7 @@ open class ResultFragmentPhone : BaseFragment<FragmentResultSwipeBinding>(
         observeNullable(viewModel.movie) { data ->
             resultBinding?.apply {
                 resultPlayMovie.isVisible = data is Resource.Success
+                resultPlayParent.isGone = true
                 downloadButton.isVisible =
                     data is Resource.Success && viewModel.currentRepo?.api?.hasDownloadSupport == true
 
@@ -1077,16 +1169,42 @@ open class ResultFragmentPhone : BaseFragment<FragmentResultSwipeBinding>(
 
         observeNullable(viewModel.embeddedPlayerResult) { playback ->
             if (playback == null) return@observeNullable
+
+            val isCurrentEpisode = inlineLoadingEpisode?.id == playback.episode.id ||
+                activeInlinePlayback?.episode?.id == playback.episode.id
+            if (!isCurrentEpisode) return@observeNullable
+
+            // Link extraction reports the first playable mirror immediately and continues to
+            // append mirrors in the background. Update the mirror list without restarting video.
+            if (activeInlinePlayback?.episode?.id == playback.episode.id) {
+                activeInlinePlayback = playback
+                if (inlinePlaybackFailed && hasNextMirror()) {
+                    inlinePlaybackFailed = false
+                    startInlinePlayback(activeInlineSourceIndex + 1, sameEpisode = true)
+                } else if (inlinePlaybackFailed && playback.isComplete) {
+                    onInlinePlaybackUnavailable()
+                }
+                return@observeNullable
+            }
+
             viewModel.consumeEmbeddedPlayerResult()
             if (playback.links.links.isEmpty()) {
                 activeInlinePlayback = null
                 onInlinePlaybackUnavailable()
+                inlineLoadingEpisode = null
                 showToast(R.string.source_error)
                 return@observeNullable
             }
             activeInlinePlayback = playback
+            inlineLoadingEpisode = null
+            inlinePlaybackFailed = false
             activeInlineSourceIndex = 0
             startInlinePlayback(0, sameEpisode = false)
+        }
+
+        observeNullable(viewModel.loadedLinks) { load ->
+            if (inlineLoadingEpisode == null || load == null) return@observeNullable
+            resultBinding?.resultPlayerLoading?.isVisible = true
         }
 
         observe(viewModel.page) { data ->
@@ -1217,6 +1335,7 @@ open class ResultFragmentPhone : BaseFragment<FragmentResultSwipeBinding>(
 
                 binding.resultBookmarkFab.isVisible = data is Resource.Success
                 resultFinishLoading.isVisible = data is Resource.Success
+                if (data is Resource.Success) updateIdlePlayerSize()
 
                 resultLoading.isVisible = data is Resource.Loading
 

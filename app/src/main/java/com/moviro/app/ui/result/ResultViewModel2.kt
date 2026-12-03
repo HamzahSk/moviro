@@ -404,6 +404,7 @@ data class LinkLoadingResult(
 data class EmbeddedPlayerResult(
     val episode: ResultEpisode,
     val links: LinkLoadingResult,
+    val isComplete: Boolean = false,
 )
 
 sealed class SelectPopup {
@@ -1205,6 +1206,7 @@ class ResultViewModel2 : ViewModel() {
         sourceTypes: Set<ExtractorLinkType> = LOADTYPE_ALL,
         clearCache: Boolean = false,
         isCasting: Boolean = false,
+        progressCallback: ((LinkLoadingResult) -> Unit)? = null,
         work: suspend (CoroutineScope.(LinkLoadingResult) -> Unit)
     ) {
         currentLoadLinkJob?.cancel()
@@ -1216,7 +1218,8 @@ class ResultViewModel2 : ViewModel() {
                     isVisible = isVisible,
                     sourceTypes = sourceTypes,
                     clearCache = clearCache,
-                    isCasting = isCasting
+                    isCasting = isCasting,
+                    progressCallback = progressCallback
                 )
                 // Cancel child = skip link loading
                 // Cancel parent = dismiss dialog
@@ -1278,7 +1281,8 @@ class ResultViewModel2 : ViewModel() {
         isVisible: Boolean,
         sourceTypes: Set<ExtractorLinkType> = LOADTYPE_ALL,
         clearCache: Boolean = false,
-        isCasting: Boolean = false
+        isCasting: Boolean = false,
+        progressCallback: ((LinkLoadingResult) -> Unit)? = null
     ): LinkLoadingResult {
         val tempGenerator = RepoLinkGenerator(listOf(result))
 
@@ -1298,11 +1302,25 @@ class ResultViewModel2 : ViewModel() {
                     if (link != null) {
                         links += link
                         updatePage()
+                        progressCallback?.invoke(
+                            LinkLoadingResult(
+                                sortUrls(links),
+                                sortSubs(subs),
+                                HashMap(currentResponse?.syncData ?: emptyMap())
+                            )
+                        )
                     }
                 },
                 subtitleCallback = { sub ->
                     subs += sub
                     updatePage()
+                    progressCallback?.invoke(
+                        LinkLoadingResult(
+                            sortUrls(links),
+                            sortSubs(subs),
+                            HashMap(currentResponse?.syncData ?: emptyMap())
+                        )
+                    )
                 },
                 isCasting = isCasting,
                 offset = 0
@@ -1329,8 +1347,21 @@ class ResultViewModel2 : ViewModel() {
 
     fun loadEmbeddedPlayer(episode: ResultEpisode) {
         _embeddedPlayerResult.value = null
-        loadLinks(episode, isVisible = true, sourceTypes = LOADTYPE_INAPP) { links ->
-            _embeddedPlayerResult.postValue(EmbeddedPlayerResult(episode, links))
+        loadLinks(
+            episode,
+            isVisible = true,
+            sourceTypes = LOADTYPE_INAPP,
+            progressCallback = { links ->
+                if (links.links.isNotEmpty()) {
+                    _embeddedPlayerResult.postValue(
+                        EmbeddedPlayerResult(episode, links, isComplete = false)
+                    )
+                }
+            }
+        ) { links ->
+            _embeddedPlayerResult.postValue(
+                EmbeddedPlayerResult(episode, links, isComplete = true)
+            )
         }
     }
 

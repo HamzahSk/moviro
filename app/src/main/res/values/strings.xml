@@ -47,6 +47,10 @@
     <string name="browser">Browser</string>
     <string name="skip_loading">Skip Loading</string>
     <string name="loading">Loading…</string>
+    <string name="player_loading_stream">Loading stream…</string>
+    <string name="player_trying_other_servers">Trying another server…</string>
+    <string name="player_retry">Try again</string>
+    <string name="player_open_fullscreen">Open full player</string>
     <string name="type_watching">Watching</string>
     <string name="type_on_hold">On-Hold</string>
     <string name="type_completed">Completed</string>
