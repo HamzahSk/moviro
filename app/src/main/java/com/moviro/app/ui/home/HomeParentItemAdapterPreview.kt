@@ -44,7 +44,9 @@ import com.moviro.app.ui.WatchType
 import com.moviro.app.ui.home.HomeFragment.Companion.selectHomepage
 import com.moviro.app.ui.result.FOCUS_SELF
 import com.moviro.app.ui.result.ResultFragment.bindLogo
+import com.moviro.app.ui.result.ResultViewModel2
 import com.moviro.app.ui.result.START_ACTION_RESUME_LATEST
+import com.moviro.app.ui.result.getId
 import com.moviro.app.ui.result.setLinearListLayout
 import com.moviro.app.ui.setRecycledViewPool
 import com.moviro.app.ui.search.SEARCH_ACTION_LOAD
@@ -57,6 +59,7 @@ import com.moviro.app.utils.AppContextUtils.filterProviderByPreferredMedia
 import com.moviro.app.utils.AppContextUtils.html
 import com.moviro.app.utils.AppContextUtils.setDefaultFocus
 import com.moviro.app.utils.DataStoreHelper
+import com.moviro.app.utils.SingleSelectionHelper.showBottomDialog
 import com.moviro.app.utils.SingleSelectionHelper.showOptionSelectStringRes
 import com.moviro.app.utils.UIHelper.fixPaddingStatusbarMargin
 import com.moviro.app.utils.UIHelper.fixPaddingStatusbarView
@@ -405,6 +408,73 @@ class HomeParentItemAdapterPreview(
                     viewModel.click(
                         LoadClickCallback(0, view, position, item)
                     )
+                }
+            }
+            (binding as? FragmentHomeHeadBinding)?.apply {
+                //homePreviewImage.setImage(item.posterUrl, item.posterHeaders)
+
+                homePreviewPlay.setOnClickListener { view ->
+                    viewModel.click(
+                        LoadClickCallback(
+                            START_ACTION_RESUME_LATEST,
+                            view,
+                            position,
+                            item
+                        )
+                    )
+                }
+
+                homePreviewInfo.setOnClickListener { view ->
+                    viewModel.click(
+                        LoadClickCallback(0, view, position, item)
+                    )
+                }
+
+                // very ugly code, but I don't care
+                val id = item.getId()
+                val watchType =
+                    DataStoreHelper.getResultWatchState(id)
+                homePreviewBookmark.setText(watchType.stringRes)
+                homePreviewBookmark.setCompoundDrawablesWithIntrinsicBounds(
+                    null,
+                    ContextCompat.getDrawable(
+                        homePreviewBookmark.context,
+                        watchType.iconRes
+                    ),
+                    null,
+                    null
+                )
+
+                homePreviewBookmark.setOnClickListener { fab ->
+                    fab.context.getActivity()?.showBottomDialog(
+                        WatchType.entries
+                            .map { fab.context.getString(it.stringRes) }
+                            .toList(),
+                        DataStoreHelper.getResultWatchState(id).ordinal,
+                        fab.context.getString(R.string.action_add_to_bookmarks),
+                        showApply = false,
+                        {}) {
+                        val newValue = WatchType.entries[it]
+
+                        ResultViewModel2().updateWatchStatus(
+                            newValue,
+                            fab.context,
+                            item
+                        ) { statusChanged: Boolean ->
+                            if (!statusChanged) return@updateWatchStatus
+
+                            homePreviewBookmark.setCompoundDrawablesWithIntrinsicBounds(
+                                null,
+                                ContextCompat.getDrawable(
+                                    homePreviewBookmark.context,
+                                    newValue.iconRes
+                                ),
+                                null,
+                                null
+                            )
+                            homePreviewBookmark.setText(newValue.stringRes)
+                        }
+                    }
                 }
             }
         }

@@ -29,24 +29,18 @@
             app:layout_scrollFlags="scroll|enterAlways">
 
             <ImageView
-                android:id="@+id/search_back"
-                android:layout_width="48dp"
-                android:layout_height="48dp"
-                android:layout_gravity="center_vertical"
+                android:id="@+id/voice_search"
+                android:layout_width="25dp"
+                android:layout_height="25dp"
+                android:layout_gravity="end|center_vertical"
                 android:layout_marginStart="10dp"
-                android:padding="12dp"
                 android:background="?selectableItemBackgroundBorderless"
-                android:contentDescription="@string/go_back"
-                android:src="@drawable/ic_baseline_arrow_back_24"
-                app:tint="?attr/textColor"
-                android:clickable="true"
-                android:focusable="true"
-                android:nextFocusRight="@id/main_search"
-                android:nextFocusDown="@id/search_autofit_results" />
+                android:contentDescription="@string/change_providers_img_des"
+                android:src="@drawable/ic_mic"
+                app:tint="?attr/textColor" />
 
             <FrameLayout
-                android:layout_width="0dp"
-                android:layout_weight="1"
+                android:layout_width="match_parent"
                 android:layout_height="40dp"
                 android:layout_margin="10dp"
                 android:background="@drawable/search_background"
@@ -68,7 +62,7 @@
                         android:imeOptions="actionSearch"
 
                         android:inputType="text"
-                        android:nextFocusLeft="@id/search_back"
+                        android:nextFocusLeft="@id/navigation_search"
 
                         android:nextFocusRight="@id/search_filter"
                         android:nextFocusUp="@id/navigation_search"

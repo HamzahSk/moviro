@@ -225,7 +225,7 @@
                     android:layout_height="match_parent"
                     android:layout_gravity="end">
 
-
+                <include layout="@layout/result_recommendations" android:id="@+id/result_recommendations" />
             </FrameLayout>
         </com.discord.panels.OverlappingPanelsLayout>
 

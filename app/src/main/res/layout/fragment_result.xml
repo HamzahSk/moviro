@@ -128,20 +128,18 @@
 
             <LinearLayout
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
+                android:layout_height="match_parent"
                 android:background="?attr/primaryBlackBackground"
                 android:orientation="vertical">
-                <!-- Embedded player; poster artwork remains the safe idle/loading fallback. -->
                 <FrameLayout
                     android:id="@+id/result_top_holder"
                     android:layout_width="match_parent"
-                    android:layout_height="200dp"
-                    android:clipChildren="true">
+                    android:layout_height="200dp">
 
                     <FrameLayout
                         android:id="@+id/result_smallscreen_holder"
-                        android:layout_width="match_parent"
-                        android:layout_height="match_parent"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
                         android:descendantFocusability="blocksDescendants">
 
                         <include
@@ -180,106 +178,17 @@
                             android:scaleType="fitStart"
                             android:contentDescription="@null" />
 
-                        <com.google.android.material.button.MaterialButton
-                            android:id="@+id/result_top_play_button"
-                            style="@style/WhiteButton"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_gravity="center"
-                            android:nextFocusDown="@id/result_description"
-                            android:text="@string/play_episode_toast"
-                            app:icon="@drawable/ic_baseline_play_arrow_24"
-                            tools:visibility="visible" />
-
-                    </FrameLayout>
-
-                    <FrameLayout
-                        android:id="@+id/result_player_loading"
-                        android:layout_width="match_parent"
-                        android:layout_height="match_parent"
-                        android:background="#B8000000"
-                        android:clickable="true"
-                        android:focusable="true"
-                        android:visibility="gone"
-                        tools:visibility="visible">
-
-                        <LinearLayout
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_gravity="center"
-                            android:gravity="center"
-                            android:orientation="vertical">
-
-                            <ProgressBar
-                                android:layout_width="40dp"
-                                android:layout_height="40dp"
-                                android:indeterminate="true" />
-
-                            <TextView
-                                android:id="@+id/result_player_loading_text"
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:layout_marginTop="8dp"
-                                android:text="@string/player_loading_stream"
-                                android:textColor="@android:color/white"
-                                android:textSize="14sp" />
-                        </LinearLayout>
-                    </FrameLayout>
-
-                    <FrameLayout
-                        android:id="@+id/result_player_error"
-                        android:layout_width="match_parent"
-                        android:layout_height="match_parent"
-                        android:background="#D9000000"
-                        android:visibility="gone"
-                        tools:visibility="visible">
-
-                        <LinearLayout
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_gravity="center"
-                            android:gravity="center"
-                            android:orientation="vertical"
-                            android:padding="16dp">
-
-                            <TextView
-                                android:id="@+id/result_player_error_text"
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:gravity="center"
-                                android:text="@string/source_error"
-                                android:textColor="@android:color/white"
-                                android:textSize="14sp" />
-
-                            <LinearLayout
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:layout_marginTop="8dp"
-                                android:orientation="horizontal">
-
-                                <com.google.android.material.button.MaterialButton
-                                    android:id="@+id/result_player_retry"
-                                    style="@style/WhiteButton"
-                                    android:layout_width="wrap_content"
-                                    android:layout_height="wrap_content"
-                                    android:text="@string/player_retry" />
-
-                                <com.google.android.material.button.MaterialButton
-                                    android:id="@+id/result_player_fullscreen"
-                                    style="@style/BlackButton"
-                                    android:layout_width="wrap_content"
-                                    android:layout_height="wrap_content"
-                                    android:layout_marginStart="8dp"
-                                    android:text="@string/player_open_fullscreen" />
-                            </LinearLayout>
-                        </LinearLayout>
                     </FrameLayout>
                 </FrameLayout>
 
-                <!-- Item information and actions sit directly below the player. -->
+                <androidx.compose.ui.platform.ComposeView
+                    android:id="@+id/result_source_controls"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content" />
+
                 <LinearLayout
                     android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
+                    android:layout_height="match_parent"
                     android:clipToPadding="false"
                     android:orientation="vertical"
                     android:paddingStart="@dimen/result_padding"
@@ -388,11 +297,6 @@
                         </LinearLayout>
                     </LinearLayout>
 
-                <androidx.compose.ui.platform.ComposeView
-                    android:id="@+id/result_source_controls"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content" />
-
                     <TextView
                         android:id="@+id/result_cast_text"
                         android:layout_width="wrap_content"
@@ -414,7 +318,7 @@
                         android:focusable="false"
                         android:focusableInTouchMode="false"
                         android:nextFocusUp="@id/result_bookmark_Button"
-                        android:nextFocusDown="@id/download_button"
+                        android:nextFocusDown="@id/result_play_movie"
                         android:orientation="horizontal"
                         android:paddingTop="5dp"
                         android:requiresFadingEdge="horizontal"
@@ -601,7 +505,7 @@
                                 android:ellipsize="end"
                                 android:maxLines="1"
                                 android:nextFocusUp="@id/result_bookmark_Button"
-                                android:nextFocusDown="@id/download_button"
+                                android:nextFocusDown="@id/result_download_movie"
                                 android:text="S1E2 Episode 2"
                                 android:visibility="gone"
                                 app:icon="@drawable/cast_ic_mini_controller_skip_next"
@@ -619,8 +523,7 @@
                                 android:id="@+id/result_play_parent"
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
-                                android:layout_marginVertical="5dp"
-                                android:visibility="gone">
+                                android:layout_marginVertical="5dp">
 
                                 <com.google.android.material.button.MaterialButton
                                     android:id="@+id/result_play_movie"
@@ -631,7 +534,7 @@
                                     android:layout_marginStart="0dp"
                                     android:layout_marginEnd="0dp"
                                     android:nextFocusUp="@id/result_bookmark_Button"
-                                    android:nextFocusDown="@id/download_button"
+                                    android:nextFocusDown="@id/result_download_movie"
                                     android:text="@string/play_movie_button"
                                     android:visibility="visible"
                                     app:icon="@drawable/ic_baseline_play_arrow_24">
@@ -832,11 +735,6 @@
                     </LinearLayout>
 
                 </LinearLayout>
-
-                <!-- Suggestions are the final section of the Detail page. -->
-                <include
-                    android:id="@+id/result_recommendations"
-                    layout="@layout/result_recommendations" />
             </LinearLayout>
         </androidx.core.widget.NestedScrollView>
 

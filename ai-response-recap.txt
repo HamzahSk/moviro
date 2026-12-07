@@ -1,18 +1,30 @@
 Codex recovery result: success
-Attempts used: 2/5
-Resume turns: 1
-Session ID: 01a239a7-49d4-79e1-a18a-2ecc4ae48402
+Attempts used: 1/5
+Resume turns: 0
+Session ID: 01a22ff3-124b-7771-9b81-6489aabe4934
 Last status: completed
 
 Final Codex response:
-Perbaikan sudah diterapkan pada lima file aplikasi:
+Selesai.
 
-- `ResultFragmentPhone.kt`: klik Play memulai ekstraksi dan pemutaran, status loading/error ditampilkan, dan error mencoba mirror berikutnya.
-- `ResultViewModel2.kt`: link pertama tersedia langsung untuk dimainkan; daftar mirror diperbarui saat ekstraksi berlanjut.
-- `ResultTrailerPlayer.kt`: tombol overlay memulai pemutaran tertanam, kontrol mirror berfungsi, dan dukungan fullscreen dipertahankan.
-- `fragment_result.xml`: player berukuran penuh dengan rasio 16:9, tombol Play tengah dihapus, serta overlay loading dan error dengan aksi coba lagi/fullscreen. Susunan rekomendasi tetap di bagian bawah.
-- `strings.xml`: menambahkan teks status player.
+Perubahan utama:
 
-Akar masalah yang ditemukan: container player sebelumnya memakai `wrap_content`, sehingga `PlayerView` dapat terukur terlalu kecil atau tanpa area render. Tombol overlay juga hanya mengirim event Play tanpa memastikan ekstraksi link dijalankan. Pemutaran kini dimulai dari alur ekstraksi; `CS3IPlayer` yang ada meneruskan referer dan header ke sumber HTTP. Layout TV tidak diubah.
+- Menambahkan shim ABI `com.lagradost.cloudstream3.plugins.Plugin` yang mewarisi implementasi MovieRo, sehingga plugin `.cs3` lama tetap kompatibel.
+- Loader sekarang:
+  - Memvalidasi manifest dan `pluginClassName`.
+  - Menyimpan metadata hanya setelah `plugin.load()` berhasil.
+  - Menghapus metadata/file gagal dan menyimpan penyebab error asli.
+  - Membersihkan registrasi parsial saat loading gagal.
+- Status “Terunduh” hanya dihitung jika plugin benar-benar berhasil dimuat.
+- File valid secara digest tetap diuji ulang melalui loader.
+- Pesan kegagalan kini menampilkan tipe dan penyebab error.
+- Memperbaiki status UI agar kegagalan menghapus `downloadLocation`.
+- Memperbarui tes lama yang masih mengimpor package aplikasi lama.
+- Menambahkan tes kompatibilitas ABI plugin lama.
 
-Validasi: XML lolos parsing dan `git diff --check` bersih. Perintah Gradle yang diminta sempat gagal karena Maven Central membalas HTTP 429. `help` berhasil dengan repository mirror sementara, dan suite yang sama kemudian dijalankan; output terakhir menunjukkan task masih berjalan, jadi saya belum bisa memastikan hasil akhirnya. Saya tidak menyatakan build atau unit test berhasil.
+Validasi:
+
+- `bash ./gradlew :library:jvmTest :app:testStableDebugUnitTest` ✅
+- `bash ./gradlew :app:assembleStableRelease :app:assemblePrereleaseRelease` ✅
+
+Tidak ada perubahan pada `applicationId`, namespace `com.moviro.app`, atau package kompatibilitas `com.lagradost.cloudstream3`.
